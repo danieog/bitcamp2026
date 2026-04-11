@@ -147,3 +147,25 @@ def get_all_users():
     
     # Otherwise return the whole list
     return users
+
+
+# Meetups 
+
+meetup = []
+from datetime import datetime
+
+class Meetup(BaseModel):
+    user1_id: int
+    user2_id: int
+    location: str
+    time: datetime
+
+@app.post("/meetup")
+def create_meetup(meetup: Meetup):
+        new_meetup = {
+            "id": len(meetup) + 1,
+            "user1_id": meetup.user1_id,
+            "user2_id": meetup.user2_id,
+            "location": meetup.location,
+            "time": meetup.time
+        }
