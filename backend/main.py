@@ -1,5 +1,12 @@
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
+import socketio
+
+# Create the socket server (handles real-time chat)
+sio = socketio.AsyncServer(async_mode="asgi", cors_allowed_origins="*")
+
+# Wrap FastAPI with socket server
+socket_app = socketio.ASGIApp(sio)
 
 """
 There are the testing values we will be using
@@ -22,9 +29,17 @@ to see if everything runs/functions correctly.
   "agreeableness": 8,
   "neuroticism": 2
 }
+
+{
+  "user_id": 1,
+  "match_id": 2,
+  "location": "Campus Center",
+  "time": "7:00 PM"
+}
 """
 
 app = FastAPI()
+app.mount("/ws", socket_app)  # chat lives at /ws
 
 # This is our temporary "database" (just a list for now)
 users = []
@@ -170,56 +185,67 @@ def get_all_users():
     return users
 
 
+
+
+
 # This stores all meetups
 meetups = []
 
+from datetime import datetime
+
 # This defines what data we expect for a meetup
 class Meetup(BaseModel):
-    user_id: int        # the person requesting the meetup
-    match_id: int       # the person they were matched with
+    user1_id: int       # the person requesting the meetup
+    user2_id: int       # the person they were matched with
     location: str       # where they're meeting
-    time: str           # when they're meeting
+    time: datetime      # when they're meeting (proper date and time format)
 
 # This route creates a meetup between two matched users
 @app.post("/meetup")
-def create_meetup(meetup: Meetup):
+def create_meetup(meetup_data: Meetup):
 
     # Make sure both users actually exist
-    user = None
-    match = None
+    user1 = None
+    user2 = None
     for u in users:
-        if u["id"] == meetup.user_id:
-            user = u
-        if u["id"] == meetup.match_id:
-            match = u
+        if u["id"] == meetup_data.user1_id:
+            user1 = u
+        if u["id"] == meetup_data.user2_id:
+            user2 = u
 
     # If either user doesn't exist, return an error
-    if user is None or match is None:
+    if user1 is None or user2 is None:
         return {"error": "One or both users not found"}
 
     # Create the meetup
     new_meetup = {
         "id": len(meetups) + 1,
-        "user": user["name"],
-        "match": match["name"],
-        "location": meetup.location,
-        "time": meetup.time,
+        "user1": user1["name"],
+        "user2": user2["name"],
+        "location": meetup_data.location,
+        "time": meetup_data.time,
         "verified": False   # starts as unverified until they actually meet
     }
 
     meetups.append(new_meetup)
     return {"message": "Meetup scheduled!", "meetup": new_meetup}
 
+# This route returns all meetups for a specific user
+# e.g. visiting /meetup/1 returns all meetups for user with id 1
+@app.get("/meetup/{user_id}")
+def get_meetups(user_id: int):
+    user_meetups = []
 
-
-
+    for m in meetups:
+        if m["user1_id"] == user_id or m["user2_id"] == user_id:
+            user_meetups.append(m)
+    return user_meetups
 
 # This route verifies that two users actually met in person
 # e.g. visiting /meetup/1/verify will verify meetup with id 1
 @app.post("/meetup/{meetup_id}/verify")
 def verify_meetup(meetup_id: int):
 
-    # Loop through all meetups to find the one with the matching ID
     for meetup in meetups:
         if meetup["id"] == meetup_id:
 
@@ -235,5 +261,49 @@ def verify_meetup(meetup_id: int):
                 "meetup": meetup
             }
 
-    # If we looped through everyone and found nobody, return an error
     return {"error": "Meetup not found"}
+
+
+
+
+
+
+
+# This stores all chat messages
+messages = []
+
+# When a user connects to chat
+@sio.event
+async def connect(sid, environ):
+    print(f"User connected: {sid}")
+
+# When a user joins a match's chat room
+@sio.event
+async def join_room(sid, data):
+    # data should contain match_id e.g. {"match_id": 1}
+    room = str(data["match_id"])
+    await sio.enter_room(sid, room)
+    await sio.emit("status", {"message": "Joined chat room!"}, to=sid)
+
+# When a user sends a message
+@sio.event
+async def send_message(sid, data):
+    # data should contain match_id, sender name, and message
+    # e.g. {"match_id": 1, "sender": "Alex", "message": "Hey!"}
+    room = str(data["match_id"])
+    
+    # Save the message
+    new_message = {
+        "sender": data["sender"],
+        "message": data["message"],
+        "match_id": data["match_id"]
+    }
+    messages.append(new_message)
+
+    # Send message to everyone in the room
+    await sio.emit("receive_message", new_message, room=room)
+
+# When a user disconnects
+@sio.event
+async def disconnect(sid):
+    print(f"User disconnected: {sid}")
