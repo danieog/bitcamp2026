@@ -15,7 +15,7 @@ export default function HomeScreen() {
 
       <ThemedView style={styles.imageContainer}>
         <Image
-          source={require('../../assets/images/moot_app_icon.png')}
+          source={require('../../assets/images/moot_logo.png')}
           style={styles.image}
           contentFit="cover"
         />
@@ -46,6 +46,8 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     padding: 32,
     gap: 16,
+    alignItems:'center',
+    justifyContent: 'center'
   },
   titleContainer: {
     alignItems: 'center',
@@ -56,10 +58,12 @@ const styles = StyleSheet.create({
     height: 250,
     borderRadius: 12,
     overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center'
   },
   image: {
-    width: '100%',
-    height: '100%',
+    width: '70%',
+    height: '70%',
   },
   stepContainer: {
     gap: 8,
@@ -72,7 +76,8 @@ const styles = StyleSheet.create({
   button: {
     backgroundColor: '#A1CEDC',
     padding: 14,
-    borderRadius: 8,
+    borderRadius: 40,
+    width: 100,
     alignItems: 'center',
   },
   buttonSecondary: {
