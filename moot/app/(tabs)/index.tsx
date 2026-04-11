@@ -15,7 +15,7 @@ export default function HomeScreen() {
 
       <ThemedView style={styles.imageContainer}>
         <Image
-          source={require('@/assets/images/front-page-cow.jpg')}
+          source={require('../../assets/images/moot_app_icon.png')}
           style={styles.image}
           contentFit="cover"
         />
