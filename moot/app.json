@@ -4,7 +4,7 @@
     "slug": "moot",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/moot_app_icon.png",
     "scheme": "moot",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
