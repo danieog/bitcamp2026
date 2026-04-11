@@ -151,7 +151,7 @@ def get_all_users():
 
 # Meetups 
 
-meetup = []
+meetups = []
 from datetime import datetime
 
 class Meetup(BaseModel):
@@ -161,11 +161,23 @@ class Meetup(BaseModel):
     time: datetime
 
 @app.post("/meetup")
-def create_meetup(meetup: Meetup):
-        new_meetup = {
-            "id": len(meetup) + 1,
-            "user1_id": meetup.user1_id,
-            "user2_id": meetup.user2_id,
-            "location": meetup.location,
-            "time": meetup.time
-        }
+def create_meetup(meetup_data: Meetup):
+    new_meetup = {
+        "id": len(meetups) + 1,
+        "user1_id": meetup_data.user1_id,
+        "user2_id": meetup_data.user2_id,
+        "location": meetup_data.location,
+        "time": meetup_data.time
+    }
+    meetups.append(new_meetup)
+    return {"message": "Meetup created!", 
+            "meetup": new_meetup}
+
+@app.get("/meetup/{user_id}")
+def get_meetups(user_id: int):
+    user_meetups = []
+
+    for m in meetups:
+        if m["user1_id"] == user_id or m["user2_id"] == user_id:
+            user_meetups.append(m)
+    return user_meetups
