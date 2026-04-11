@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
-
+import { router } from "expo-router";
 const steps = [
     "Intro",
     "Basic Info",
@@ -16,7 +16,6 @@ export default function OnboardingScreen() {
 
     const [location, setLocation] = useState(""); // set the location
     const [hobby, setHobby] = useState("");
-    const [favorite, setFavorite] = useState("");
     const [likes, setLikes] = useState("");
     const [dislikes, setDislikes] = useState("");
 
@@ -343,12 +342,17 @@ export default function OnboardingScreen() {
 
             case 5:
                 return (
-                    <View style={styles.card}>
-                        <Text style={styles.title}>Start Match Process</Text>
-                        <TextInput placeholder="Describe yourself" style={styles.input} multiline />
-                        <TextInput placeholder="Anything else we should know?" style={styles.input} multiline />
-                    </View>
-                );
+        <View style={styles.card}>
+            <Text style={styles.title}> Start Match Process</Text>
+            <Text style={styles.text}> You are all set! Click the button below to start the match making process and find your MOOT.</Text>
+            <TouchableOpacity
+                style={styles.button}
+                onPress={() => router.push("/quiz-stuff/bigfivesum")}
+            >
+                <Text style={{ color: "white" }}>Take Personality Quiz</Text>
+            </TouchableOpacity>
+        </View>
+    );
 
             default:
                 return null;

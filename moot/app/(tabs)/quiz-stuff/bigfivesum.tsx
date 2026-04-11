@@ -1,0 +1,138 @@
+import React from "react";
+import { Text, View, ScrollView, TouchableOpacity, StyleSheet } from "react-native";
+
+
+export default function BigFiveSummary() {
+    const renderIntro = () => (
+        <View style={styles.card}>
+            <Text style={styles.title}>The Big Five Personality Traits</Text>
+
+            <Text style={styles.introText}>
+                This questionnaire measures your personality across five key dimensions.
+                Read about each trait below, then start the questionnaire.
+            </Text>
+
+            {/* Openness */}
+            <View style={[styles.traitCard, { backgroundColor: "#EEEDFE" }]}>
+                <Text style={[styles.traitLetter, { color: "#3C3489" }]}>O</Text>
+                <View style={{ flex: 1 }}>
+                    <Text style={[styles.traitName, { color: "#3C3489" }]}>Openness</Text>
+                    <Text style={[styles.traitDescription, { color: "#534AB7" }]}>
+                        You love exploring new ideas, creativity, and adventures—or maybe you prefer sticking to routines and familiar things. Both are great!
+                    </Text>
+                </View>
+            </View>
+
+            {/* Conscientiousness */}
+            <View style={[styles.traitCard, { backgroundColor: "#E1F5EE" }]}>
+                <Text style={[styles.traitLetter, { color: "#085041" }]}>C</Text>
+                <View style={{ flex: 1 }}>
+                    <Text style={[styles.traitName, { color: "#085041" }]}>Conscientiousness</Text>
+                    <Text style={[styles.traitDescription, { color: "#0F6E56" }]}>
+                        You’re super organized and reliable, always planning ahead—or you’re more go-with-the-flow and spontaneous. Either way, you’ve got your own style!
+                    </Text>
+                </View>
+            </View>
+
+            {/* Extraversion */}
+            <View style={[styles.traitCard, { backgroundColor: "#FAEEDA" }]}>
+                <Text style={[styles.traitLetter, { color: "#633806" }]}>E</Text>
+                <View style={{ flex: 1 }}>
+                    <Text style={[styles.traitName, { color: "#633806" }]}>Extraversion</Text>
+                    <Text style={[styles.traitDescription, { color: "#854F0B" }]}>
+                        You thrive around people, love chatting, and get energized socially—or you recharge solo, enjoying quieter, low-key moments. Totally valid either way!
+                    </Text>
+                </View>
+            </View>
+
+            {/* Agreeableness */}
+            <View style={[styles.traitCard, { backgroundColor: "#FAECE7" }]}>
+                <Text style={[styles.traitLetter, { color: "#712B13" }]}>A</Text>
+                <View style={{ flex: 1 }}>
+                    <Text style={[styles.traitName, { color: "#712B13" }]}>Agreeableness</Text>
+                    <Text style={[styles.traitDescription, { color: "#993C1D" }]}>
+                        You’re kind, empathetic, and great at keeping the peace—or you’re more competitive and direct. Both approaches have their strengths!
+                    </Text>
+                </View>
+            </View>
+
+            {/* Neuroticism */}
+            <View style={[styles.traitCard, { backgroundColor: "#E6F1FB" }]}>
+                <Text style={[styles.traitLetter, { color: "#0C447C" }]}>N</Text>
+                <View style={{ flex: 1 }}>
+                    <Text style={[styles.traitName, { color: "#0C447C" }]}>Neuroticism</Text>
+                    <Text style={[styles.traitDescription, { color: "#185FA5" }]}>
+                        You feel emotions deeply and worry sometimes—or you’re naturally chill and bounce back quickly. Life’s ups and downs affect everyone differently!
+                    </Text>
+                </View>
+            </View>
+
+            <TouchableOpacity
+                style={styles.primaryButton}
+                onPress={() => setQuestionnaireStep("questions")}
+            >
+                <Text style={styles.primaryButtonText}>Start Questionnaire</Text>
+            </TouchableOpacity>
+        </View>
+    );
+    return (<ScrollView contentContainerStyle={{ padding: 16 }}>
+        {renderIntro()}
+    </ScrollView>
+    );
+}
+
+const styles = StyleSheet.create({
+    card: {
+        backgroundColor: "#fff",
+        borderRadius: 12,
+        padding: 16,
+    },
+    title: {
+        fontSize: 20,
+        fontWeight: "600",
+        marginBottom: 12,
+    },
+    introText: {
+        fontSize: 14,
+        color: "#666",
+        textAlign: "center",
+        marginBottom: 16,
+        lineHeight: 20,
+    },
+    traitCard: {
+        flexDirection: "row",
+        alignItems: "flex-start",
+        gap: 10,
+        padding: 12,
+        borderRadius: 8,
+        marginBottom: 8,
+    },
+    traitLetter: {
+        fontSize: 18,
+        fontWeight: "500",
+        width: 28,
+        textAlign: "center",
+        marginTop: 2,
+    },
+    traitName: {
+        fontSize: 15,
+        fontWeight: "500",
+        marginBottom: 4,
+    },
+    traitDescription: {
+        fontSize: 13,
+        lineHeight: 18,
+    },
+    primaryButton: {
+        backgroundColor: "#534AB7",
+        borderRadius: 8,
+        padding: 14,
+        alignItems: "center",
+        marginTop: 12,
+    },
+    primaryButtonText: {
+        color: "#fff",
+        fontSize: 15,
+        fontWeight: "500",
+    },
+});
