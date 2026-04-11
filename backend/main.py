@@ -236,8 +236,9 @@ def create_meetup(meetup_data: Meetup):
 def get_meetups(user_id: int):
     user_meetups = []
 
+    # Check user1_id and user2_id from the original meetup data
     for m in meetups:
-        if m["user1_id"] == user_id or m["user2_id"] == user_id:
+        if m["user1"] == user_id or m["user2"] == user_id:
             user_meetups.append(m)
     return user_meetups
 
