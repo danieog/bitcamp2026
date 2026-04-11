@@ -1,33 +1,32 @@
 import { Image } from 'expo-image';
-import { ScrollView, StyleSheet, TouchableOpacity, Text } from 'react-native';
+import { ScrollView, StyleSheet, TouchableOpacity, Text, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
 import { Link } from 'expo-router';
 
 export default function HomeScreen() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <ThemedView style={styles.titleContainer}>
+      <View style={styles.titleContainer}>
         <ThemedText type="title">MOOT</ThemedText>
         <ThemedText type="subtitle">Meet Others Off Traits</ThemedText>
-      </ThemedView>
+      </View>
 
-      <ThemedView style={styles.imageContainer}>
+      <View style={styles.imageContainer}>
         <Image
           source={require('../../assets/images/moot_logo.png')}
           style={styles.image}
           contentFit="cover"
         />
-      </ThemedView>
+      </View>
 
-      <ThemedView style={styles.stepContainer}>
+      <View style={styles.stepContainer}>
         <ThemedText type="subtitle">Welcome to MOOT! Or welcome back!</ThemedText>
         <ThemedText>
-          Login in to see what you missed or sign up now!
+          Login in or sign up if you are a new user!
         </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.buttonContainer}>
+      </View>
+      <View style={styles.buttonContainer}>
         <TouchableOpacity style={styles.button}>
           <Text style={styles.buttonText}>Log In</Text>
           <Link href="/login" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
@@ -36,13 +35,14 @@ export default function HomeScreen() {
           <Text style={styles.buttonText}>Sign Up</Text>
           <Link href="/(tabs)/signup" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
         </TouchableOpacity>
-      </ThemedView>
+      </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
+    backgroundColor: '#DEE8F7',
     flexGrow: 1,
     padding: 32,
     gap: 16,
@@ -51,8 +51,11 @@ const styles = StyleSheet.create({
   },
   titleContainer: {
     alignItems: 'center',
+    fontFamily: 'Poppins_600SemiBold',
     gap: 8,
   },
+
+
   imageContainer: {
     width: '100%',
     height: 250,
@@ -87,5 +90,7 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontWeight: '600',
     fontSize: 16,
+    fontFamily: 'Poppins_600SemiBold',
+
   },
 });
