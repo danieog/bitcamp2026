@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Chat Test</title>
+  <script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
+</head>
+<body>
+  <h2>Chat Test</h2>
+  <input id="sender" placeholder="Your name" />
+  <input id="message" placeholder="Type a message" />
+  <button onclick="sendMessage()">Send</button>
+  <div id="chat"></div>
+
+  <script>
+    // Connect to your backend
+    const socket = io("http://localhost:8000", { path: "/ws/socket.io" });
+
+    // Join room 1 (Alex and Jordan's match)
+    socket.emit("join_room", { match_id: 1 });
+
+    // When a message is received, display it
+    socket.on("receive_message", (data) => {
+      const chat = document.getElementById("chat");
+      chat.innerHTML += `<p><b>${data.sender}:</b> ${data.message}</p>`;
+    });
+
+    function sendMessage() {
+      const sender = document.getElementById("sender").value;
+      const message = document.getElementById("message").value;
+      socket.emit("send_message", {
+        match_id: 1,
+        sender: sender,
+        message: message
+      });
+    }
+  </script>
+</body>
+</html>
