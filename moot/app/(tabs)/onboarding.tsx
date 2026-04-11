@@ -2,163 +2,232 @@ import React, { useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
 
 const steps = [
-  "Intro",
-  "Basic Info",
-  "ID Verification",
-  "Onboarding Questions",
-  "Favorites",
-  "Final Questions",
-  "Complete",
+    "Intro",
+    "Basic Info",
+    "ID Verification",
+    "Onboarding Questions",
+    "Favorites",
+    "Final Questions",
+    "Complete",
 ];
 
 export default function OnboardingScreen() {
-  const [step, setStep] = useState(0);
+    const [step, setStep] = useState(0);
+    const [dateText, setDateText] = useState("");
+    const next = () => setStep((s) => Math.min(s + 1, steps.length - 1));
+    const back = () => setStep((s) => Math.max(s - 1, 0));
 
-  const next = () => setStep((s) => Math.min(s + 1, steps.length - 1));
-  const back = () => setStep((s) => Math.max(s - 1, 0));
+    const getAge = () => {
+        if (dateText.length !== 10) return null;
+        const [mm, dd, yyyy] = dateText.split("-").map(Number);
+        const birth = new Date(yyyy, mm - 1, dd);
+        const today = new Date();
+        let age = today.getFullYear() - birth.getFullYear();
+        const monthDiff = today.getMonth() - birth.getMonth();
+        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+            age--;
+        }
 
-  const renderStep = () => {
-    switch (step) {
-      case 0:
-        return (
-          <View style={styles.card}>
-            <Text style={styles.title}>Welcome</Text>
-            <Text style={styles.text}>We will guide you through onboarding.</Text>
-          </View>
-        );
+        return age;
+    };
 
-      case 1:
-        return (
-          <View style={styles.card}>
-            <Text style={styles.title}>Basic Info</Text>
-            <TextInput placeholder="Name" style={styles.input} />
-            <TextInput placeholder="Age" style={styles.input} keyboardType="numeric" />
-            <TextInput placeholder="Location" style={styles.input} />
-          </View>
-        );
+    const renderStep = () => {
+        switch (step) {
+            case 0:
+                return (
+                    <View style={styles.card}>
+                        <Text style={styles.title}>Welcome to MOOT</Text>
+                        <Text style={styles.text}>This is your journey to becoming part of our community. We need you to set up some basic information before our match making service though!</Text>
+                    </View>
+                );
 
-      case 2:
-        return (
-          <View style={styles.card}>
-            <Text style={styles.title}>ID Verification</Text>
-            <Text style={styles.text}>Upload a government-issued ID.</Text>
-            <TouchableOpacity style={styles.buttonSecondary}>
-              <Text>Upload ID</Text>
-            </TouchableOpacity>
-          </View>
-        );
+            case 1:
+                return (
+                    <View style={styles.card}>
+                        <Text style={styles.title}>Basic Info</Text>
+                        <TextInput placeholder="Name" style={styles.input} />
+                        <TextInput placeholder="Gender" style={styles.input} />
+                        <TextInput
+                            placeholder="Date of Birth (MM-DD-YYYY)"
+                            style={styles.input}
+                            value={dateText}
+                            onChangeText={(text) => {
+                                const cleaned = text.replace(/[^0-9]/g, "");
+                                let formatted = cleaned;
+                                if (cleaned.length > 2) {
+                                    formatted = cleaned.slice(0, 2) + "-" + cleaned.slice(2);
+                                }
+                                if (cleaned.length > 4) {
+                                    formatted = cleaned.slice(0, 2) + "-" + cleaned.slice(2, 4) + "-" + cleaned.slice(4, 8);
+                                }
+                                setDateText(formatted);
+                            }}
+                            keyboardType="numeric"
+                            maxLength={10}
+                        />
+                        {dateText.length === 10 && (() => {
+                            const [mm, dd, yyyy] = dateText.split("-").map(Number);
+                            const birth = new Date(yyyy, mm - 1, dd);
+                            const today = new Date();
+                            let age = today.getFullYear() - birth.getFullYear();
+                            const monthDiff = today.getMonth() - birth.getMonth();
+                            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+                                age--;
+                            }
+                            if (age < 18) {
+                                return (
+                                    <Text style={{ marginBottom: 10, fontSize: 14, color: "red", fontWeight: "600" }}>
+                                        You must be at least 18 years old to use MOOT.
+                                    </Text>
+                                );
+                            }
+                            if (age >= 18 && age < 150) {
+                                return (
+                                    <Text style={{ marginBottom: 10, fontSize: 16, fontWeight: "600" }}>
+                                        You are {age} years old
+                                    </Text>
+                                );
+                            }
+                            return null;
+                        })()}
 
-      case 3:
-        return (
-          <View style={styles.card}>
-            <Text style={styles.title}>Onboarding Questions</Text>
-            <TextInput placeholder="What are your interests?" style={styles.input} />
-            <TextInput placeholder="What are you looking for?" style={styles.input} />
-          </View>
-        );
+                        <TextInput placeholder="Location" style={styles.input} />
+                    </View>
+                );
 
-      case 4:
-        return (
-          <View style={styles.card}>
-            <Text style={styles.title}>Favorites</Text>
-            <TextInput placeholder="Favorite music" style={styles.input} />
-            <TextInput placeholder="Favorite activities" style={styles.input} />
-          </View>
-        );
+            case 2:
+                return (
+                    <View style={styles.card}>
+                        <Text style={styles.title}>ID Verification</Text>
+                        <Text style={styles.text}>Upload a government-issued ID.</Text>
+                        <TouchableOpacity style={styles.buttonSecondary}>
+                            <Text>Upload ID</Text>
+                        </TouchableOpacity>
+                    </View>
+                );
 
-      case 5:
-        return (
-          <View style={styles.card}>
-            <Text style={styles.title}>Final Questions</Text>
-            <TextInput placeholder="Describe yourself" style={styles.input} multiline />
-            <TextInput placeholder="Anything else we should know?" style={styles.input} multiline />
-          </View>
-        );
+            case 3:
+                return (
+                    <View style={styles.card}>
+                        <Text style={styles.title}>Onboarding Questions</Text>
+                        <TextInput placeholder="What are your interests?" style={styles.input} />
+                        <TextInput placeholder="What are you looking for?" style={styles.input} />
+                    </View>
+                );
 
-      case 6:
-        return (
-          <View style={styles.card}>
-            <Text style={styles.title}>Complete</Text>
-            <Text style={styles.text}>You're all set.</Text>
-            <TouchableOpacity style={styles.button}>
-              <Text style={{ color: "white" }}>Finish</Text>
-            </TouchableOpacity>
-          </View>
-        );
+            case 4:
+                return (
+                    <View style={styles.card}>
+                        <Text style={styles.title}>Favorites</Text>
+                        <TextInput placeholder="Favorite music" style={styles.input} />
+                        <TextInput placeholder="Favorite activities" style={styles.input} />
+                    </View>
+                );
 
-      default:
-        return null;
-    }
-  };
+            case 5:
+                return (
+                    <View style={styles.card}>
+                        <Text style={styles.title}>Final Questions</Text>
+                        <TextInput placeholder="Describe yourself" style={styles.input} multiline />
+                        <TextInput placeholder="Anything else we should know?" style={styles.input} multiline />
+                    </View>
+                );
 
-  return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.stepText}>Step {step + 1} / {steps.length}</Text>
-      {renderStep()}
+            case 6:
+                return (
+                    <View style={styles.card}>
+                        <Text style={styles.title}>Complete</Text>
+                        <Text style={styles.text}>You're all set.</Text>
+                        <TouchableOpacity style={styles.button}>
+                            <Text style={{ color: "white" }}>Finish</Text>
+                        </TouchableOpacity>
+                    </View>
+                );
 
-      <View style={styles.nav}>
-        {step > 0 && (
-          <TouchableOpacity onPress={back} style={styles.buttonSecondary}>
-            <Text>Back</Text>
-          </TouchableOpacity>
-        )}
+            default:
+                return null;
+        }
+    };
 
-        {step < steps.length - 1 && (
-          <TouchableOpacity onPress={next} style={styles.button}>
-            <Text style={{ color: "white" }}>Next</Text>
-          </TouchableOpacity>
-        )}
-      </View>
-    </ScrollView>
-  );
+    return (
+        <ScrollView contentContainerStyle={styles.container}>
+            <Text style={styles.stepText}>Step {step + 1} / {steps.length}</Text>
+            {renderStep()}
+
+            <View style={styles.nav}>
+                {step > 0 && (
+                    <TouchableOpacity onPress={back} style={styles.buttonSecondary}>
+                        <Text>Back</Text>
+                    </TouchableOpacity>
+                )}
+
+                {step < steps.length - 1 && (() => {
+                    const age = getAge();
+                    const isInvalidAge = step === 1 && (age === null || age < 18);
+                    return (
+                        <TouchableOpacity
+                            onPress={next}
+                            disabled={isInvalidAge}
+                            style={[
+                                styles.button,
+                                isInvalidAge && { opacity: 0.4 },
+                            ]}
+                        >
+                            <Text style={{ color: "white" }}>Next</Text>
+                        </TouchableOpacity>
+                    );
+                })()}
+            </View>
+        </ScrollView>
+    );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    padding: 20,
-  },
-  stepText: {
-    textAlign: "center",
-    marginBottom: 10,
-    fontWeight: "600",
-  },
-  card: {
-    padding: 20,
-    borderRadius: 12,
-    backgroundColor: "#f5f5f5",
-    marginBottom: 20,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: "700",
-    marginBottom: 10,
-  },
-  text: {
-    marginBottom: 10,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 8,
-    padding: 10,
-    marginBottom: 10,
-  },
-  nav: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  button: {
-    backgroundColor: "black",
-    padding: 12,
-    borderRadius: 8,
-    minWidth: 100,
-    alignItems: "center",
-  },
-  buttonSecondary: {
-    padding: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    minWidth: 100,
-    alignItems: "center",
-  },
+    container: {
+        padding: 20,
+    },
+    stepText: {
+        textAlign: "center",
+        marginBottom: 10,
+        fontWeight: "600",
+    },
+    card: {
+        padding: 20,
+        borderRadius: 12,
+        backgroundColor: "#f5f5f5",
+        marginBottom: 20,
+    },
+    title: {
+        fontSize: 20,
+        fontWeight: "700",
+        marginBottom: 10,
+    },
+    text: {
+        marginBottom: 10,
+    },
+    input: {
+        borderWidth: 1,
+        borderColor: "#ccc",
+        borderRadius: 8,
+        padding: 10,
+        marginBottom: 10,
+    },
+    nav: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+    },
+    button: {
+        backgroundColor: "black",
+        padding: 12,
+        borderRadius: 8,
+        minWidth: 100,
+        alignItems: "center",
+    },
+    buttonSecondary: {
+        padding: 12,
+        borderRadius: 8,
+        borderWidth: 1,
+        minWidth: 100,
+        alignItems: "center",
+    },
 });
