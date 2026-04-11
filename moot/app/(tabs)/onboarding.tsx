@@ -14,9 +14,11 @@ const steps = [
 export default function OnboardingScreen() {
     const [step, setStep] = useState(0);
     const [dateText, setDateText] = useState("");
+    const [location, setLocation] = useState("");
+    const [showLocationDropdown, setShowLocationDropdown] = useState(false);
     const next = () => setStep((s) => Math.min(s + 1, steps.length - 1));
     const back = () => setStep((s) => Math.max(s - 1, 0));
-
+    const locations = ["New York", "Los Angeles", "Chicago", "Houston", "Washington D.C.", "Detroit", "Atlanta"];
     const getAge = () => {
         if (dateText.length !== 10) return null;
         const [mm, dd, yyyy] = dateText.split("-").map(Number);
@@ -91,7 +93,34 @@ export default function OnboardingScreen() {
                             return null;
                         })()}
 
-                        <TextInput placeholder="Location" style={styles.input} />
+                        <TouchableOpacity
+                            onPress={() => setShowLocationDropdown(!showLocationDropdown)}
+                            style={styles.input}
+                        >
+                            <Text style={{ color: location ? "#000" : "#999" }}>
+                                {location || "Select Location"}
+                            </Text>
+                        </TouchableOpacity>
+
+                        {showLocationDropdown && (
+                            <View style={styles.dropdown}>
+                                {locations.map((loc) => (
+                                    <TouchableOpacity
+                                        key={loc}
+                                        onPress={() => {
+                                            setLocation(loc);
+                                            setShowLocationDropdown(false);
+                                        }}
+                                        style={[
+                                            styles.dropdownItem,
+                                            location === loc && { backgroundColor: "#e0e0e0" },
+                                        ]}
+                                    >
+                                        <Text>{loc}</Text>
+                                    </TouchableOpacity>
+                                ))}
+                            </View>
+                        )}
                     </View>
                 );
 
@@ -229,5 +258,17 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         minWidth: 100,
         alignItems: "center",
+    },
+    dropdown: {
+        borderWidth: 1,
+        borderColor: "#ccc",
+        borderRadius: 8,
+        marginBottom: 10,
+        backgroundColor: "#fff",
+    },
+    dropdownItem: {
+        padding: 12,
+        borderBottomWidth: 1,
+        borderBottomColor: "#eee",
     },
 });
