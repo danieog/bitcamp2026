@@ -7,18 +7,45 @@ const steps = [
     "ID Verification",
     "Onboarding Questions",
     "Favorites",
-    "Final Questions",
-    "Complete",
+    "Start Match Process",
 ];
 
 export default function OnboardingScreen() {
-    const [step, setStep] = useState(0);
-    const [dateText, setDateText] = useState("");
-    const [location, setLocation] = useState("");
+    const [step, setStep] = useState(0); // used for keeping order of onboarding steps
+    const [dateText, setDateText] = useState(""); // used to get the date
+
+    const [location, setLocation] = useState(""); // set the location
+    const [hobby, setHobby] = useState("");
+    const [favorite, setFavorite] = useState("");
+    const [likes, setLikes] = useState("");
+    const [dislikes, setDislikes] = useState("");
+
+    // dropdown visibility states
     const [showLocationDropdown, setShowLocationDropdown] = useState(false);
+    const [showHobbiesDropdown, setShowHobbiesDropdown] = useState(false);
+
+    // hobbies (did this seperate lol) only one active at a time to simplify logic, could be extended to multiple if desired
+    const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+    const [favMovie, setFavMovie] = useState("");
+    const [favMusic, setFavMusic] = useState("");
+    const [favShow, setFavShow] = useState("");
+    const [favBook, setFavBook] = useState("");
+    const [favFood, setFavFood] = useState("");
+
+    // step formulation functions
     const next = () => setStep((s) => Math.min(s + 1, steps.length - 1));
     const back = () => setStep((s) => Math.max(s - 1, 0));
+
+    // dropdown options
     const locations = ["New York", "Los Angeles", "Chicago", "Houston", "Washington D.C.", "Detroit", "Atlanta"];
+    const hobbies = ["Music", "Sports", "Travel", "Cooking", "Reading", "Gaming", "Fitness"];
+    const fav_movies = ["Inception", "The Dark Knight", "Interstellar", "The Matrix", "Pulp Fiction", "Forrest Gump"];
+    const fav_music = ["Rock", "Pop", "Hip-hop", "Jazz", "Classical", "Electronic", "Country"];
+    const fav_shows = ["Breaking Bad", "Game of Thrones", "Stranger Things", "The Office", "Friends", "The Crown"];
+    const fav_books = ["To Kill a Mockingbird", "1984", "The Great Gatsby", "Harry Potter", "The Lord of the Rings", "Pride and Prejudice"];
+    const fav_foods = ["Pizza", "Sushi", "Burgers", "Pasta", "Salad", "Tacos", "Ice Cream"];
+
+    // age calculation function - returns null if invalid date, otherwise returns age in years
     const getAge = () => {
         if (dateText.length !== 10) return null;
         const [mm, dd, yyyy] = dateText.split("-").map(Number);
@@ -139,8 +166,56 @@ export default function OnboardingScreen() {
                 return (
                     <View style={styles.card}>
                         <Text style={styles.title}>Onboarding Questions</Text>
-                        <TextInput placeholder="What are your interests?" style={styles.input} />
-                        <TextInput placeholder="What are you looking for?" style={styles.input} />
+                        <TextInput
+                            placeholder="Likes (comma-separated, three max): "
+                            style={styles.input}
+                            value={likes}
+                            onChangeText={(text) => {
+                                const items = text.split(",");
+                                if (items.length <= 3) {
+                                    setLikes(text);
+                                }
+                            }}
+                        />
+                        <TextInput
+                            placeholder="Dislikes (comma-separated, three max): "
+                            style={styles.input}
+                            value={dislikes}
+                            onChangeText={(text) => {
+                                const items = text.split(",");
+                                if (items.length <= 3) {
+                                    setDislikes(text);
+                                }
+                            }}
+                        />
+                        <TouchableOpacity
+                            onPress={() => setShowHobbiesDropdown(!showHobbiesDropdown)}
+                            style={styles.input}
+                        >
+                            <Text style={{ color: hobby ? "#000" : "#999" }}>
+                                {hobby || "Select Hobby"}
+                            </Text>
+                        </TouchableOpacity>
+
+                        {showHobbiesDropdown && (
+                            <View style={styles.dropdown}>
+                                {hobbies.map((hb) => (
+                                    <TouchableOpacity
+                                        key={hb}
+                                        onPress={() => {
+                                            setHobby(hb);
+                                            setShowHobbiesDropdown(false);
+                                        }}
+                                        style={[
+                                            styles.dropdownItem,
+                                            hobby === hb && { backgroundColor: "#e0e0e0" },
+                                        ]}
+                                    >
+                                        <Text>{hb}</Text>
+                                    </TouchableOpacity>
+                                ))}
+                            </View>
+                        )}
                     </View>
                 );
 
@@ -148,28 +223,130 @@ export default function OnboardingScreen() {
                 return (
                     <View style={styles.card}>
                         <Text style={styles.title}>Favorites</Text>
-                        <TextInput placeholder="Favorite music" style={styles.input} />
-                        <TextInput placeholder="Favorite activities" style={styles.input} />
+
+                        {/* Movies Dropdown */}
+                        <TouchableOpacity
+                            onPress={() => setActiveDropdown(activeDropdown === "movie" ? null : "movie")}
+                            style={styles.input}
+                        >
+                            <Text style={{ color: favMovie ? "#000" : "#999" }}>
+                                {favMovie || "Select Favorite Movie"}
+                            </Text>
+                        </TouchableOpacity>
+                        {activeDropdown === "movie" && (
+                            <View style={styles.dropdown}>
+                                {fav_movies.map((fav) => (
+                                    <TouchableOpacity
+                                        key={fav}
+                                        onPress={() => { setFavMovie(fav); setActiveDropdown(null); }}
+                                        style={[styles.dropdownItem, favMovie === fav && { backgroundColor: "#e0e0e0" }]}
+                                    >
+                                        <Text>{fav}</Text>
+                                    </TouchableOpacity>
+                                ))}
+                            </View>
+                        )}
+
+                        {/* Music Dropdown */}
+                        <TouchableOpacity
+                            onPress={() => setActiveDropdown(activeDropdown === "music" ? null : "music")}
+                            style={styles.input}
+                        >
+                            <Text style={{ color: favMusic ? "#000" : "#999" }}>
+                                {favMusic || "Select Favorite Music Genre"}
+                            </Text>
+                        </TouchableOpacity>
+                        {activeDropdown === "music" && (
+                            <View style={styles.dropdown}>
+                                {fav_music.map((fav) => (
+                                    <TouchableOpacity
+                                        key={fav}
+                                        onPress={() => { setFavMusic(fav); setActiveDropdown(null); }}
+                                        style={[styles.dropdownItem, favMusic === fav && { backgroundColor: "#e0e0e0" }]}
+                                    >
+                                        <Text>{fav}</Text>
+                                    </TouchableOpacity>
+                                ))}
+                            </View>
+                        )}
+
+                        {/* TV Shows Dropdown */}
+                        <TouchableOpacity
+                            onPress={() => setActiveDropdown(activeDropdown === "show" ? null : "show")}
+                            style={styles.input}
+                        >
+                            <Text style={{ color: favShow ? "#000" : "#999" }}>
+                                {favShow || "Select Favorite TV Show"}
+                            </Text>
+                        </TouchableOpacity>
+                        {activeDropdown === "show" && (
+                            <View style={styles.dropdown}>
+                                {fav_shows.map((fav) => (
+                                    <TouchableOpacity
+                                        key={fav}
+                                        onPress={() => { setFavShow(fav); setActiveDropdown(null); }}
+                                        style={[styles.dropdownItem, favShow === fav && { backgroundColor: "#e0e0e0" }]}
+                                    >
+                                        <Text>{fav}</Text>
+                                    </TouchableOpacity>
+                                ))}
+                            </View>
+                        )}
+
+                        {/* Books Dropdown */}
+                        <TouchableOpacity
+                            onPress={() => setActiveDropdown(activeDropdown === "book" ? null : "book")}
+                            style={styles.input}
+                        >
+                            <Text style={{ color: favBook ? "#000" : "#999" }}>
+                                {favBook || "Select Favorite Book"}
+                            </Text>
+                        </TouchableOpacity>
+                        {activeDropdown === "book" && (
+                            <View style={styles.dropdown}>
+                                {fav_books.map((fav) => (
+                                    <TouchableOpacity
+                                        key={fav}
+                                        onPress={() => { setFavBook(fav); setActiveDropdown(null); }}
+                                        style={[styles.dropdownItem, favBook === fav && { backgroundColor: "#e0e0e0" }]}
+                                    >
+                                        <Text>{fav}</Text>
+                                    </TouchableOpacity>
+                                ))}
+                            </View>
+                        )}
+
+                        {/* Foods Dropdown */}
+                        <TouchableOpacity
+                            onPress={() => setActiveDropdown(activeDropdown === "food" ? null : "food")}
+                            style={styles.input}
+                        >
+                            <Text style={{ color: favFood ? "#000" : "#999" }}>
+                                {favFood || "Select Favorite Food"}
+                            </Text>
+                        </TouchableOpacity>
+                        {activeDropdown === "food" && (
+                            <View style={styles.dropdown}>
+                                {fav_foods.map((fav) => (
+                                    <TouchableOpacity
+                                        key={fav}
+                                        onPress={() => { setFavFood(fav); setActiveDropdown(null); }}
+                                        style={[styles.dropdownItem, favFood === fav && { backgroundColor: "#e0e0e0" }]}
+                                    >
+                                        <Text>{fav}</Text>
+                                    </TouchableOpacity>
+                                ))}
+                            </View>
+                        )}
                     </View>
                 );
 
             case 5:
                 return (
                     <View style={styles.card}>
-                        <Text style={styles.title}>Final Questions</Text>
+                        <Text style={styles.title}>Start Match Process</Text>
                         <TextInput placeholder="Describe yourself" style={styles.input} multiline />
                         <TextInput placeholder="Anything else we should know?" style={styles.input} multiline />
-                    </View>
-                );
-
-            case 6:
-                return (
-                    <View style={styles.card}>
-                        <Text style={styles.title}>Complete</Text>
-                        <Text style={styles.text}>You're all set.</Text>
-                        <TouchableOpacity style={styles.button}>
-                            <Text style={{ color: "white" }}>Finish</Text>
-                        </TouchableOpacity>
                     </View>
                 );
 
