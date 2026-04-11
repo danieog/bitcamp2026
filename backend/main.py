@@ -1,12 +1,35 @@
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
+"""
+There are the testing values we will be using
+to see if everything runs/functions correctly.
+
+{
+  "name": "Alex",
+  "openness": 8,
+  "conscientiousness": 6,
+  "extraversion": -4,
+  "agreeableness": 7,
+  "neuroticism": -3
+}
+
+{
+  "name": "Jordan",
+  "openness": 7,
+  "conscientiousness": -5,
+  "extraversion": 5,
+  "agreeableness": 8,
+  "neuroticism": 2
+}
+"""
+
 app = FastAPI()
 
 # This is our temporary "database" (just a list for now)
 users = []
 
-# This defines what data we expect from the frontend
+# This defines what data we expect from the frontend (traits and values b/w -10 to 10)
 class User(BaseModel):
     name: str
     openness: float = Field(ge=-10, le=10)
@@ -25,11 +48,11 @@ def read_root():
 
 # For http://localhost:8000/docs
 # This is a testing playground that FastAPI automatically 
-# generates for you. Since you don't have a frontend built yet, 
-# this lets you:
-    # See all your routes in one place
+# generates. Since we don't have a frontend built yet, 
+# this lets us:
+    # See all our routes in one place
     # Send test data manually
-    # Check if your backend is working correctly
+    # Check if our backend is working correctly
 @app.post("/users")
 def create_user(user: User):
     new_user = {
@@ -54,25 +77,25 @@ def create_user(user: User):
 import math  # math library (not used yet but useful later)
 
 # This function calculates how compatible two users are
-# traits1 and traits2 are dictionaries of Big Five scores (e.g. {"openness": 0.8, ...})
 def compatibility_score(traits1, traits2):
-    total = 0  # start with 0 difference
+    total = 0
 
-    # Loop through each trait (openness, conscientiousness, etc.)
     for key in traits1:
-        # abs() makes the difference always positive
-        # e.g. 0.8 - 0.3 = 0.5, or 0.3 - 0.8 = -0.5 → abs gives 0.5
         total += abs(traits1[key] - traits2[key])
 
-    # Divide total difference by number of traits to get average difference
-    # Max possible difference per trait is 20 (-10 to 10)
+    # The max possible difference per trait is 20
+    # because the range is -10 to 10
+    # Multiplying by the number of traits gives the worst possible total score
+    # Dividing by that keeps the result between 0 and 1
+    # Subtracting from 1 flips it so 1.0 = perfect match, 0.0 = total opposite
+    # This will be converted to a percentage
     return 1 - (total / (len(traits1) * 20))
 
 
 # This route takes a user_id in the URL
 # e.g. visiting /match/1 will try to find a match for user with id 1
 @app.get("/match/{user_id}")
-def find_match(user_id: int):  # int means we expect a whole number
+def find_match(user_id: int): 
 
     # Step 1 — Find the user with the matching id
     user = None  # start with nothing
@@ -112,8 +135,6 @@ def find_match(user_id: int):  # int means we expect a whole number
         # e.g. 0.876 → 87.6%
         "compatibility": round(best_score * 100, 1)
     }
-
-
 
 
 
@@ -188,3 +209,31 @@ def create_meetup(meetup: Meetup):
 
     meetups.append(new_meetup)
     return {"message": "Meetup scheduled!", "meetup": new_meetup}
+
+
+
+
+
+# This route verifies that two users actually met in person
+# e.g. visiting /meetup/1/verify will verify meetup with id 1
+@app.post("/meetup/{meetup_id}/verify")
+def verify_meetup(meetup_id: int):
+
+    # Loop through all meetups to find the one with the matching ID
+    for meetup in meetups:
+        if meetup["id"] == meetup_id:
+
+            # Check if it's already verified
+            if meetup["verified"]:
+                return {"message": "Meetup already verified!"}
+
+            # Flip verified to True
+            meetup["verified"] = True
+
+            return {
+                "message": "Meetup verified! Faces unlocked!",
+                "meetup": meetup
+            }
+
+    # If we looped through everyone and found nobody, return an error
+    return {"error": "Meetup not found"}
