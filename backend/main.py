@@ -48,6 +48,9 @@ def create_user(user: User):
 
 
 
+
+
+
 import math  # math library (not used yet but useful later)
 
 # This function calculates how compatible two users are
@@ -111,4 +114,36 @@ def find_match(user_id: int):  # int means we expect a whole number
     }
 
 
-# Range: -10 to 10
+
+
+
+
+
+# This route returns a single user's profile by their ID
+# e.g. visiting /users/1 returns Alex's profile
+@app.get("/users/{user_id}")
+def get_user(user_id: int):  # int means we expect a whole number
+
+    # Loop through all users to find the one with the matching ID
+    for u in users:
+        if u["id"] == user_id:
+            return u  # found them, send back their profile
+
+    # If we looped through everyone and found nobody, return an error
+    return {"error": "User not found"}
+
+
+
+
+
+# This route returns ALL users in the system
+# e.g. visiting /users returns everyone's profile
+@app.get("/users")
+def get_all_users():
+    
+    # If there are no users yet, return a helpful message
+    if len(users) == 0:
+        return {"message": "No users yet!"}
+    
+    # Otherwise return the whole list
+    return users
