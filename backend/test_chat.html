@@ -2,7 +2,6 @@
 <html>
 <head>
   <title>Chat Test</title>
-  <script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
 </head>
 <body>
   <h2>Chat Test</h2>
@@ -12,26 +11,23 @@
   <div id="chat"></div>
 
   <script>
-    // Connect to your backend
-    const socket = io("http://localhost:8000", { path: "/ws/socket.io" });
-
-    // Join room 1 (Alex and Jordan's match)
-    socket.emit("join_room", { match_id: 1 });
+    // Connect directly to your backend
+    const socket = new WebSocket("ws://localhost:8000/chat/room1");
 
     // When a message is received, display it
-    socket.on("receive_message", (data) => {
+    socket.onmessage = (event) => {
       const chat = document.getElementById("chat");
-      chat.innerHTML += `<p><b>${data.sender}:</b> ${data.message}</p>`;
-    });
+      chat.innerHTML += `<p>${event.data}</p>`;
+    };
 
     function sendMessage() {
-      const sender = document.getElementById("sender").value;
-      const message = document.getElementById("message").value;
-      socket.emit("send_message", {
-        match_id: 1,
-        sender: sender,
-        message: message
-      });
+        const sender = document.getElementById("sender").value;
+        const message = document.getElementById("message").value;
+        socket.send(`${sender}: ${message}`);
+        
+        // Also show your own message locally
+        const chat = document.getElementById("chat");
+        chat.innerHTML += `<p>${sender}: ${message}</p>`;
     }
   </script>
 </body>
