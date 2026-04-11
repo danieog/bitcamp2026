@@ -147,3 +147,44 @@ def get_all_users():
     
     # Otherwise return the whole list
     return users
+
+
+# This stores all meetups
+meetups = []
+
+# This defines what data we expect for a meetup
+class Meetup(BaseModel):
+    user_id: int        # the person requesting the meetup
+    match_id: int       # the person they were matched with
+    location: str       # where they're meeting
+    time: str           # when they're meeting
+
+# This route creates a meetup between two matched users
+@app.post("/meetup")
+def create_meetup(meetup: Meetup):
+
+    # Make sure both users actually exist
+    user = None
+    match = None
+    for u in users:
+        if u["id"] == meetup.user_id:
+            user = u
+        if u["id"] == meetup.match_id:
+            match = u
+
+    # If either user doesn't exist, return an error
+    if user is None or match is None:
+        return {"error": "One or both users not found"}
+
+    # Create the meetup
+    new_meetup = {
+        "id": len(meetups) + 1,
+        "user": user["name"],
+        "match": match["name"],
+        "location": meetup.location,
+        "time": meetup.time,
+        "verified": False   # starts as unverified until they actually meet
+    }
+
+    meetups.append(new_meetup)
+    return {"message": "Meetup scheduled!", "meetup": new_meetup}
