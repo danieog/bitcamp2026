@@ -1528,6 +1528,8 @@
           <option name="screenY" value="2424" />
         </PersistentDeviceSelectionData>
         <PersistentDeviceSelectionData>
+<<<<<<< HEAD
+=======
           <option name="api" value="34" />
           <option name="brand" value="google" />
           <option name="codename" value="tokay" />
@@ -1582,6 +1584,7 @@
           </option>
         </PersistentDeviceSelectionData>
         <PersistentDeviceSelectionData>
+>>>>>>> b3be416e2402f9c4a0a43f65b5c8bb4a8a9c2924
           <option name="api" value="34" />
           <option name="brand" value="samsung" />
           <option name="codename" value="xcover7" />
