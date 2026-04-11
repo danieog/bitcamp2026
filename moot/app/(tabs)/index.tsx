@@ -3,9 +3,11 @@ import { ScrollView, StyleSheet, TouchableOpacity, Text } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { Link } from 'expo-router';
 
 export default function HomeScreen() {
   return (
+    // This is the home page. Use this to get to places. The login and signup pages are just placeholders for now, but they will eventually be fleshed out with actual functionality.
     <ScrollView contentContainerStyle={styles.container}>
       <ThemedView style={styles.titleContainer}>
         <ThemedText type="title">MOOT</ThemedText>
@@ -29,9 +31,11 @@ export default function HomeScreen() {
       <ThemedView style={styles.buttonContainer}>
         <TouchableOpacity style={styles.button}>
           <Text style={styles.buttonText}>Log In</Text>
+          <Link href="/login" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
         </TouchableOpacity>
         <TouchableOpacity style={[styles.button, styles.buttonSecondary]}>
           <Text style={styles.buttonText}>Sign Up</Text>
+          <Link href="/signup" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
         </TouchableOpacity>
       </ThemedView>
     </ScrollView>
