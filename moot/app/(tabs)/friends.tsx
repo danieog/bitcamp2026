@@ -10,6 +10,7 @@ import {
   RefreshControl,
 } from "react-native";
 import { Image } from "expo-image";
+import { getSession } from "../userSession";
 
 const API_BASE = "https://entangled-reattach-oak.ngrok-free.dev";
 
@@ -22,6 +23,7 @@ type Friend = {
   location: string;
   time: string;
   verified: boolean;
+  myName: string;
 };
 
 // ─── Main Component ──────────────────────────────────────────────────────────
@@ -34,7 +36,8 @@ export default function FriendsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
 
-  const userId = 1; // hardcoded for now
+  const { userId: sessionUserId, name: sessionName } = getSession();
+  const userId = sessionUserId ?? 1;
 
   // ─── Fetch meetups whenever this screen comes into focus ──────────────────
 
@@ -64,6 +67,8 @@ export default function FriendsScreen() {
       const nameMap: Record<number, string> = {};
       users.forEach((u) => { nameMap[u.id] = u.name; });
 
+      const myName = nameMap[userId] ?? sessionName;
+
       const list: Friend[] = meetups.map((m: any) => {
         const otherId = m.user1_id === userId ? m.user2_id : m.user1_id;
         return {
@@ -73,6 +78,7 @@ export default function FriendsScreen() {
           location: m.location,
           time: m.time,
           verified: m.verified,
+          myName,
         };
       });
 
@@ -109,7 +115,7 @@ export default function FriendsScreen() {
           // Routes to chat.tsx — same pathname used in matches.tsx
           router.push({
             pathname: "/(tabs)/chat",
-            params: { roomId, matchName: item.name },
+            params: { roomId, matchName: item.name, myName: item.myName },
           })
         }
         activeOpacity={0.8}

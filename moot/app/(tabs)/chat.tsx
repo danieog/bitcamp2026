@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
   View,
@@ -11,8 +11,10 @@ import {
   StyleSheet,
 } from "react-native";
 import { Image } from "expo-image";
+import { getSession } from "../userSession";
 
 // ngrok gives https — WebSocket needs wss://
+// Update this URL whenever you restart ngrok
 const WS_BASE = "wss://entangled-reattach-oak.ngrok-free.dev";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -27,10 +29,11 @@ type Message = {
 // ─── Main Component ──────────────────────────────────────────────────────────
 
 export default function ChatScreen() {
-  // roomId and matchName are passed in from matches.tsx or friends.tsx
-  const { roomId, matchName } = useLocalSearchParams<{
+  // roomId, matchName, and myName are passed in from matches.tsx or friends.tsx
+  const { roomId, matchName, myName } = useLocalSearchParams<{
     roomId: string;
     matchName: string;
+    myName: string;
   }>();
   const router = useRouter();
 
@@ -38,84 +41,59 @@ export default function ChatScreen() {
   const [input, setInput] = useState("");
   const [connected, setConnected] = useState(false);
 
-  // Your name — hardcoded for now, will come from profile later
-  const [senderName] = useState("Alex");
+  // Route param takes priority; fall back to session name, then "Me"
+  const senderName = myName ?? getSession().name;
 
   const ws = useRef<WebSocket | null>(null);
-
-  // Track if WebSocket is connected
-  const [isConnected, setIsConnected] = useState(false);
+  const reconnectTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const shouldReconnect = useRef(true);
 
   // Reference to the message list so we can auto-scroll
   const flatListRef = useRef<FlatList>(null);
 
-  // ─── Connect to backend when screen loads ──────────────────────────────────
-  useEffect(() => {
-    try {
-      // Use roomId from params, fall back to "default" if somehow missing
-      const room = roomId ?? "default";
-      ws.current = new WebSocket(`${WS_BASE}/chat/${room}`);
+  // ─── Connect to backend ───────────────────────────────────────────────────
+  const connect = useCallback(() => {
+    const room = roomId ?? "default";
+    const socket = new WebSocket(`${WS_BASE}/chat/${room}`);
+    ws.current = socket;
 
-      ws.current.onopen = () => {
-        setIsConnected(true);
-        setConnected(true);
-      };
+    socket.onopen = () => setConnected(true);
 
-      // When a message is received from someone else
-      ws.current.onmessage = (event) => {
-        const [sender, ...rest] = event.data.split(": ");
-        const text = rest.join(": ");
-
-        const newMessage: Message = {
-          id: Date.now().toString(),
-          sender: sender,
-          text: text,
-          isMe: false,  // message came from someone else
-        };
-
-        // Add it to the messages list
-        setMessages((prev) => [...prev, newMessage]);
-      };
-
-      ws.current.onerror = (error) => {
-        console.log("WebSocket error:", error);
-        setIsConnected(false);
-        setConnected(false);
-      };
-
-      ws.current.onclose = () => {
-        setIsConnected(false);
-        setConnected(false);
-      };
-    } catch (err) {
-      console.log("Failed to connect to WebSocket:", err);
-      setIsConnected(false);
-      setConnected(false);
-    }
-
-    ws.current.onopen = () => setConnected(true);
-
-    ws.current.onmessage = (event) => {
+    socket.onmessage = (event) => {
       // Messages arrive as "SenderName: message text"
-      const [sender, ...rest] = event.data.split(": ");
-      const text = rest.join(": ");
+      const colonIndex = event.data.indexOf(": ");
+      if (colonIndex === -1) return;
+      const sender = event.data.slice(0, colonIndex);
+      const text = event.data.slice(colonIndex + 2);
 
       setMessages((prev) => [
         ...prev,
-        {
-          id: Date.now().toString(),
-          sender,
-          text,
-          isMe: false,
-        },
+        { id: Date.now().toString(), sender, text, isMe: false },
       ]);
     };
 
-    ws.current.onerror = () => setConnected(false);
-    ws.current.onclose = () => setConnected(false);
+    socket.onerror = () => setConnected(false);
 
-    return () => ws.current?.close();
+    socket.onclose = () => {
+      setConnected(false);
+      // Auto-reconnect after 3 seconds if the screen is still mounted
+      if (shouldReconnect.current) {
+        reconnectTimeout.current = setTimeout(connect, 3000);
+      }
+    };
   }, [roomId]);
+
+  useEffect(() => {
+    shouldReconnect.current = true;
+    connect();
+
+    return () => {
+      // Stop reconnect loop and close cleanly on unmount
+      shouldReconnect.current = false;
+      if (reconnectTimeout.current) clearTimeout(reconnectTimeout.current);
+      ws.current?.close();
+    };
+  }, [connect]);
 
   // ─── Auto-scroll to latest message ───────────────────────────────────────
 
@@ -136,15 +114,6 @@ export default function ChatScreen() {
     setMessages((prev) => [
       ...prev,
       {
-        id: Date.now().toString(),
-        sender: senderName,
-        text: input,
-        isMe: true,
-      },
-    ]);
-
-    setInput("");
-  };
         id: Date.now().toString(),
         sender: senderName,
         text: input,
