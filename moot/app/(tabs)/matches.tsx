@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 
-const API_BASE = "http://192.168.150.1:8000"; // replace with your Wi-Fi IPv4 from ipconfig
+const API_BASE = "https://entangled-reattach-oak.ngrok-free.dev"; // ngrok link
 import {
   View,
   Text,
@@ -44,7 +44,11 @@ export default function MatchesScreen() {
       setLoading(true);
 
       // Call your backend's match route
-      const response = await fetch(`${API_BASE}/match/${userId}`);
+      const response = await fetch(`${API_BASE}/match/${userId}`, {
+        headers: {
+          "ngrok-skip-browser-warning": "true",
+        },
+      });
       const data = await response.json();
 
       if (data.error) {
@@ -66,7 +70,7 @@ export default function MatchesScreen() {
     return (
       <View style={styles.wrapper}>
         <Image source={require('../../assets/images/clouds.gif')} style={styles.cloudsImage} contentFit="cover" />
-        <Image source={require('../../assets/images/farm.png')} style={styles.backgroundImage} contentFit="contain"/>
+        <Image source={require('../../assets/images/farm.png')} style={styles.backgroundImage} contentFit="contain" />
         <View style={styles.centered}>
           <ActivityIndicator size="large" color="#007AFF" />
           <Text style={styles.loadingText}>Finding your match...</Text>
@@ -80,7 +84,7 @@ export default function MatchesScreen() {
     return (
       <View style={styles.wrapper}>
         <Image source={require('../../assets/images/clouds.gif')} style={styles.cloudsImage} contentFit="cover" />
-        <Image source={require('../../assets/images/farm.png')} style={styles.backgroundImage} contentFit="contain"/>
+        <Image source={require('../../assets/images/farm.png')} style={styles.backgroundImage} contentFit="contain" />
         <View style={styles.centered}>
           <Text style={styles.errorText}>{error}</Text>
           <TouchableOpacity style={styles.retryButton} onPress={fetchMatch}>
@@ -95,47 +99,47 @@ export default function MatchesScreen() {
   return (
     <View style={styles.wrapper}>
       <Image source={require('../../assets/images/clouds.gif')} style={styles.cloudsImage} contentFit="cover" />
-      <Image source={require('../../assets/images/farm.png')} style={styles.backgroundImage} contentFit="contain"/>
+      <Image source={require('../../assets/images/farm.png')} style={styles.backgroundImage} contentFit="contain" />
       <View style={styles.container}>
 
-      {/* Header */}
-      <Text style={styles.header}>Your Match</Text>
-      <Text style={styles.subheader}>
-        Based on your personality, we found someone compatible for you!
-      </Text>
-
-      {/* Match card */}
-      <View style={styles.card}>
-
-        {/* Avatar placeholder */}
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>
-            {match?.matched_with[0]}
-          </Text>
-        </View>
-
-        {/* Name */}
-        <Text style={styles.name}>{match?.matched_with}</Text>
-
-        {/* Compatibility score */}
-        <View style={styles.compatibilityBadge}>
-          <Text style={styles.compatibilityText}>
-            {match?.compatibility}% Compatible
-          </Text>
-        </View>
-
-        {/* Description */}
-        <Text style={styles.description}>
-          You and {match?.matched_with} have a strong personality match.
-          Start a conversation to get to know each other!
+        {/* Header */}
+        <Text style={styles.header}>Your Match</Text>
+        <Text style={styles.subheader}>
+          Based on your personality, we found someone compatible for you!
         </Text>
 
-      </View>
+        {/* Match card */}
+        <View style={styles.card}>
 
-      {/* Refresh button */}
-      <TouchableOpacity style={styles.refreshButton} onPress={fetchMatch}>
-        <Text style={styles.refreshText}>Refresh Match</Text>
-      </TouchableOpacity>
+          {/* Avatar placeholder */}
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>
+              {match?.matched_with[0]}
+            </Text>
+          </View>
+
+          {/* Name */}
+          <Text style={styles.name}>{match?.matched_with}</Text>
+
+          {/* Compatibility score */}
+          <View style={styles.compatibilityBadge}>
+            <Text style={styles.compatibilityText}>
+              {match?.compatibility}% Compatible
+            </Text>
+          </View>
+
+          {/* Description */}
+          <Text style={styles.description}>
+            You and {match?.matched_with} have a strong personality match.
+            Start a conversation to get to know each other!
+          </Text>
+
+        </View>
+
+        {/* Refresh button */}
+        <TouchableOpacity style={styles.refreshButton} onPress={fetchMatch}>
+          <Text style={styles.refreshText}>Refresh Match</Text>
+        </TouchableOpacity>
 
       </View>
     </View>
