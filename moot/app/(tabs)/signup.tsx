@@ -12,6 +12,9 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     padding: 16,
     backgroundColor: '#DEE8F7',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
   },
   titleContainer: {
     alignItems: "center",

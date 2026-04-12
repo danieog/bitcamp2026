@@ -102,13 +102,13 @@ const styles = StyleSheet.create({
   },
   cloudsImage: {
     position: 'absolute',
-    top: 6,
+    top: 0,
     left: 0,
     right: -20,
-    width: '100%',
+    width: '120%',
     height: '30%',
     opacity: 0.5,
-    zIndex: 0,
+    zIndex: 1,
   },
   container: {
     backgroundColor: 'transparent',
