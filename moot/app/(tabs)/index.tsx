@@ -57,8 +57,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     fontFamily: 'Poppins_600SemiBold',
     gap: 8,
-
-  },backgroundImage: {
+  },
+  backgroundImage: {
     position: 'absolute',
     bottom: -70,
     width: '100%',
@@ -75,8 +75,6 @@ const styles = StyleSheet.create({
     opacity: 0.5,
     zIndex: -1,
   },
-
-
   imageContainer: {
     width: '70%',
     height: '30%',
