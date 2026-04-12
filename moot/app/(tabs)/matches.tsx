@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from "react";
+
+const API_BASE = "http://192.168.150.1:8000"; // replace with your Wi-Fi IPv4 from ipconfig
 import {
   View,
   Text,
@@ -32,6 +34,7 @@ export default function MatchesScreen() {
 
   // ─── Fetch match from backend when screen loads ───────────────────────────
   useEffect(() => {
+    console.log("API_BASE:", API_BASE);
     fetchMatch();
   }, []);
 
@@ -40,7 +43,7 @@ export default function MatchesScreen() {
       setLoading(true);
 
       // Call your backend's match route
-      const response = await fetch(`http://localhost:8000/match/${userId}`);
+      const response = await fetch(`${API_BASE}/match/${userId}`);
       const data = await response.json();
 
       if (data.error) {
