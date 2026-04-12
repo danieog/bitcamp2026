@@ -20,12 +20,15 @@ export default function HomeScreen() {
         />
       </View>
 
-      <View style={styles.stepContainer}>
+      <View style={styles.stepContainer}>        
         <ThemedText type="subtitle">Welcome to MOOT! Or welcome back!</ThemedText>
         <ThemedText>
           Login in or sign up if you are a new user!
         </ThemedText>
       </View>
+      
+      <Image source={require('../../assets/images/farm.png')} style={styles.backgroundImage} contentFit="contain"/>
+
       <View style={styles.buttonContainer}>
         <TouchableOpacity style={styles.button}>
           <Text style={styles.buttonText}>Log In</Text>
@@ -35,7 +38,7 @@ export default function HomeScreen() {
           <Text style={styles.buttonText}>Sign Up</Text>
           <Link href="/(tabs)/signup" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
         </TouchableOpacity>
-      </View>
+      </View>      
     </ScrollView>
   );
 }
@@ -45,24 +48,34 @@ const styles = StyleSheet.create({
     backgroundColor: '#DEE8F7',
     flexGrow: 1,
     padding: 32,
-    gap: 16,
+    paddingTop: 60,
+    gap: 6,
     alignItems:'center',
-    justifyContent: 'center'
+    justifyContent: 'flex-start',
+    position: 'relative'
   },
   titleContainer: {
     alignItems: 'center',
     fontFamily: 'Poppins_600SemiBold',
     gap: 8,
+    fontSize: 50
+  },backgroundImage: {
+    position: 'absolute',
+    bottom: -70,
+    width: '100%',
+    height: '60%',
+    opacity: 0.3,
   },
 
-
   imageContainer: {
-    width: '100%',
-    height: 250,
+    width: '60%',
+    height: '40%',
     borderRadius: 12,
     overflow: 'hidden',
     alignItems: 'center',
-    justifyContent: 'center'
+    justifyContent: 'center',
+    marginBottom: -50,
+    marginTop: -60
   },
   image: {
     width: '70%',
