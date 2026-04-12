@@ -23,13 +23,24 @@ function normalize(raw: number): number {
 
 export default function Results() {
     const router = useRouter();
-    const params = useLocalSearchParams();
+    const params = useLocalSearchParams<{
+        name: string;
+        username: string;
+        password: string;
+        openness: string;
+        conscientiousness: string;
+        extraversion: string;
+        agreeableness: string;
+        neuroticism: string;
+    }>();
 
-    const rawOpenness        = Number(params.openness)        || 0;
-    const rawConscientiousness = Number(params.conscientiousness) || 0;
-    const rawExtraversion    = Number(params.extraversion)    || 0;
-    const rawAgreeableness   = Number(params.agreeableness)   || 0;
-    const rawNeuroticism     = Number(params.neuroticism)     || 0;
+    const rawOpenness          = Number(params.openness)          || 0;
+    const rawConscientiousness = Number(params.conscientiousness)  || 0;
+    const rawExtraversion      = Number(params.extraversion)       || 0;
+    const rawAgreeableness     = Number(params.agreeableness)      || 0;
+    const rawNeuroticism       = Number(params.neuroticism)        || 0;
+    const paramUsername        = typeof params.username === "string" ? params.username : "";
+    const paramPassword        = typeof params.password === "string" ? params.password : "";
 
     // Normalized scores to send to backend
     const openness           = normalize(rawOpenness);
@@ -60,6 +71,10 @@ export default function Results() {
             Alert.alert("Enter your name", "We need your name to create your profile.");
             return;
         }
+        if (!paramUsername || !paramPassword) {
+            Alert.alert("Missing credentials", "Please go back to sign-up and enter a username and password.");
+            return;
+        }
 
         setSaving(true);
         try {
@@ -71,6 +86,8 @@ export default function Results() {
                 },
                 body: JSON.stringify({
                     name: trimmed,
+                    username: paramUsername,
+                    password: paramPassword,
                     openness,
                     conscientiousness,
                     extraversion,
@@ -85,7 +102,7 @@ export default function Results() {
             }
 
             const user = await res.json();
-            setSession(user.id, user.name);
+            setSession(user.id, user.name, user.username ?? paramUsername);
             router.push("/(tabs)/matches");
         } catch (err: any) {
             Alert.alert("Could not save profile", err.message ?? "Check that the backend is running.");

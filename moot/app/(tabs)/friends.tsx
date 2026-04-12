@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import { useRouter, useFocusEffect } from "expo-router";
 import {
   View,
@@ -10,7 +10,7 @@ import {
   RefreshControl,
 } from "react-native";
 import { Image } from "expo-image";
-import { getSession } from "../userSession";
+import { getSession, hasSession } from "../userSession";
 
 const API_BASE = "https://entangled-reattach-oak.ngrok-free.dev";
 
@@ -38,6 +38,12 @@ export default function FriendsScreen() {
 
   const { userId: sessionUserId, name: sessionName } = getSession();
   const userId = sessionUserId ?? 1;
+
+  useEffect(() => {
+    if (!hasSession()) {
+      router.replace("/(tabs)/login");
+    }
+  }, [router]);
 
   // ─── Fetch meetups whenever this screen comes into focus ──────────────────
 

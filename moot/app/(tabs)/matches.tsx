@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 import DateTimePicker from "@react-native-community/datetimepicker";
-import { getSession } from "../userSession";
+import { getSession, hasSession } from "../userSession";
 
 const API_BASE = "https://entangled-reattach-oak.ngrok-free.dev";
 
@@ -40,10 +40,13 @@ export default function MatchesScreen() {
   const [meetupSuccess, setMeetupSuccess] = useState(false);
 
   const session = getSession();
-  // Use real userId from session, fallback to 1 for quick testing
   const userId = session.userId ?? 1;
 
   useEffect(() => {
+    if (!hasSession()) {
+      router.replace("/(tabs)/login");
+      return;
+    }
     fetchMatch();
   }, []);
 

@@ -12,7 +12,7 @@ import { questions, Question } from "./questions"; // adjust path as needed
 
 export default function BigFiveQuestions() {
     const router = useRouter();
-    const { name } = useLocalSearchParams<{ name: string }>();
+    const { name, username, password } = useLocalSearchParams<{ name: string; username: string; password: string }>();
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
     const [answers, setAnswers] = useState<{ [key: number]: number }>({});
     const [scores, setScores] = useState({
@@ -72,6 +72,8 @@ export default function BigFiveQuestions() {
             pathname: "/(tabs)/quiz-stuff/score",
             params: {
                 name: name ?? "",
+                username: username ?? "",
+                password: password ?? "",
                 openness: String(scores.openness + (question.trait === "openness" ? scoreValue : 0)),
                 conscientiousness: String(scores.conscientiousness + (question.trait === "conscientiousness" ? scoreValue : 0)),
                 extraversion: String(scores.extraversion + (question.trait === "extraversion" ? scoreValue : 0)),

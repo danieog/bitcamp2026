@@ -11,7 +11,7 @@ import {
   StyleSheet,
 } from "react-native";
 import { Image } from "expo-image";
-import { getSession } from "../userSession";
+import { getSession, hasSession } from "../userSession";
 
 // ngrok gives https — WebSocket needs wss://
 // Update this URL whenever you restart ngrok
@@ -82,6 +82,12 @@ export default function ChatScreen() {
       }
     };
   }, [roomId]);
+
+  useEffect(() => {
+    if (!hasSession()) {
+      router.replace("/(tabs)/login");
+    }
+  }, [router]);
 
   useEffect(() => {
     shouldReconnect.current = true;

@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, Boolean
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from datetime import datetime
+import hashlib
 import math
 
 """
@@ -64,12 +65,17 @@ class UserModel(Base):
     __tablename__ = "users"
 
     id = Column(Integer, primary_key=True, index=True)
-    name = Column(String, nullable=False)
+    name = Column(String, nullable=False)               # display name shown to others
+    username = Column(String, unique=True, nullable=True)  # unique login handle
+    password = Column(String, nullable=True)            # sha256 hash of password
     openness = Column(Float, nullable=False)
     conscientiousness = Column(Float, nullable=False)
     extraversion = Column(Float, nullable=False)
     agreeableness = Column(Float, nullable=False)
     neuroticism = Column(Float, nullable=False)
+
+# NOTE: If you're upgrading from a schema without username/password, delete moot.db
+# and let this file recreate it. SQLite won't add columns to existing tables.
 
 
 class MeetupModel(Base):
@@ -110,16 +116,24 @@ def get_db():
 # What we expect when creating a user
 class UserCreate(BaseModel):
     name: str
+    username: str
+    password: str
     openness: float = Field(ge=-10, le=10)
     conscientiousness: float = Field(ge=-10, le=10)
     extraversion: float = Field(ge=-10, le=10)
     agreeableness: float = Field(ge=-10, le=10)
     neuroticism: float = Field(ge=-10, le=10)
 
+# What we expect when logging in
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
 # What we send back when returning a user
 class UserResponse(BaseModel):
     id: int
     name: str
+    username: str | None = None
     openness: float
     conscientiousness: float
     extraversion: float
@@ -207,8 +221,15 @@ def read_root():
 @app.post("/users", response_model=UserResponse)
 def create_user(user: UserCreate, db: Session = Depends(get_db)):
     """Create a new user and save them to the database."""
+    # Check for duplicate username
+    if db.query(UserModel).filter(UserModel.username == user.username).first():
+        raise HTTPException(status_code=409, detail="Username already taken")
+
+    hashed_pw = hashlib.sha256(user.password.encode()).hexdigest()
     db_user = UserModel(
         name=user.name,
+        username=user.username,
+        password=hashed_pw,
         openness=user.openness,
         conscientiousness=user.conscientiousness,
         extraversion=user.extraversion,
@@ -219,6 +240,19 @@ def create_user(user: UserCreate, db: Session = Depends(get_db)):
     db.commit()           # write to the database
     db.refresh(db_user)   # reload so we get the auto-generated id
     return db_user
+
+
+@app.post("/login", response_model=UserResponse)
+def login(req: LoginRequest, db: Session = Depends(get_db)):
+    """Authenticate a user by username and password."""
+    hashed_pw = hashlib.sha256(req.password.encode()).hexdigest()
+    user = db.query(UserModel).filter(
+        UserModel.username == req.username,
+        UserModel.password == hashed_pw,
+    ).first()
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid username or password")
+    return user
 
 
 @app.get("/users", response_model=list[UserResponse])

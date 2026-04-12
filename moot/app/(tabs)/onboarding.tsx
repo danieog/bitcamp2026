@@ -14,6 +14,8 @@ const steps = [
 export default function OnboardingScreen() {
     const [step, setStep] = useState(0); // used for keeping order of onboarding steps
     const [name, setName] = useState(""); // user's display name, passed into quiz flow
+    const [username, setUsername] = useState(""); // unique login handle
+    const [password, setPassword] = useState(""); // account password
     const [dateText, setDateText] = useState(""); // used to get the date
 
     const [location, setLocation] = useState(""); // set the location
@@ -76,10 +78,26 @@ export default function OnboardingScreen() {
                     <View style={styles.card}>
                         <Text style={styles.title}>Basic Info</Text>
                         <TextInput
-                            placeholder="Name"
+                            placeholder="Display Name"
                             style={styles.input}
                             value={name}
                             onChangeText={setName}
+                            autoCapitalize="words"
+                        />
+                        <TextInput
+                            placeholder="Username (used to log in)"
+                            style={styles.input}
+                            value={username}
+                            onChangeText={setUsername}
+                            autoCapitalize="none"
+                            autoCorrect={false}
+                        />
+                        <TextInput
+                            placeholder="Password"
+                            style={styles.input}
+                            value={password}
+                            onChangeText={setPassword}
+                            secureTextEntry
                         />
                         <TextInput placeholder="Gender" style={styles.input} />
                         <TextInput
@@ -354,7 +372,7 @@ export default function OnboardingScreen() {
             <Text style={styles.text}> You are all set! Click the button below to start the match making process and find your MOOT.</Text>
             <TouchableOpacity
                 style={styles.button}
-                onPress={() => router.push({ pathname: "/quiz-stuff/bigfivesum", params: { name } })}
+                onPress={() => router.push({ pathname: "/quiz-stuff/bigfivesum", params: { name, username, password } })}
             >
                 <Text style={{ color: "white" }}>Take Personality Quiz</Text>
             </TouchableOpacity>
@@ -383,7 +401,7 @@ export default function OnboardingScreen() {
 
                     {step < steps.length - 1 && (() => {
                         const age = getAge();
-                        const isInvalidAge = step === 1 && (!name.trim() || age === null || age < 18);
+                        const isInvalidAge = step === 1 && (!name.trim() || !username.trim() || !password || age === null || age < 18);
                         return (
                             <TouchableOpacity
                                 onPress={next}

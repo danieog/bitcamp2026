@@ -8,14 +8,15 @@ const API_BASE = "https://entangled-reattach-oak.ngrok-free.dev";
 
 export default function LoginScreen() {
   const router = useRouter();
-  const [name, setName] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async () => {
-    const trimmed = name.trim();
-    if (!trimmed) {
-      setError("Please enter your name.");
+    const trimmedUser = username.trim();
+    if (!trimmedUser || !password) {
+      setError("Please enter your username and password.");
       return;
     }
 
@@ -23,23 +24,23 @@ export default function LoginScreen() {
     setError("");
 
     try {
-      const res = await fetch(`${API_BASE}/users`, {
-        headers: { "ngrok-skip-browser-warning": "true" },
+      const res = await fetch(`${API_BASE}/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "ngrok-skip-browser-warning": "true",
+        },
+        body: JSON.stringify({ username: trimmedUser, password }),
       });
 
-      if (!res.ok) throw new Error("Could not reach server.");
-
-      const users: { id: number; name: string }[] = await res.json();
-      const match = users.find(
-        (u) => u.name.toLowerCase() === trimmed.toLowerCase()
-      );
-
-      if (!match) {
-        setError("No profile found. Take the quiz to create one!");
+      if (res.status === 401) {
+        setError("Incorrect username or password.");
         return;
       }
+      if (!res.ok) throw new Error(`Server error ${res.status}`);
 
-      setSession(match.id, match.name);
+      const user: { id: number; name: string; username: string } = await res.json();
+      setSession(user.id, user.name, user.username ?? trimmedUser);
       router.push("/(tabs)/matches");
     } catch (err: any) {
       setError(err.message ?? "Could not connect to backend.");
@@ -48,6 +49,8 @@ export default function LoginScreen() {
     }
   };
 
+  const canSubmit = username.trim().length > 0 && password.length > 0;
+
   return (
     <View style={styles.wrapper}>
       <Image source={require('../../assets/images/clouds.gif')} style={styles.cloudsImage} contentFit="cover" />
@@ -55,15 +58,25 @@ export default function LoginScreen() {
       <ScrollView contentContainerStyle={styles.container}>
         <View style={styles.titleContainer}>
           <Text style={styles.title}>Welcome back</Text>
-          <Text style={styles.subtitle}>Enter your name to pick up where you left off.</Text>
+          <Text style={styles.subtitle}>Sign in to pick up where you left off.</Text>
         </View>
 
         <View style={styles.form}>
           <TextInput
-            placeholder="Your name"
-            value={name}
-            onChangeText={setName}
-            autoCapitalize="words"
+            placeholder="Username"
+            value={username}
+            onChangeText={setUsername}
+            autoCapitalize="none"
+            autoCorrect={false}
+            style={styles.input}
+            returnKeyType="next"
+          />
+
+          <TextInput
+            placeholder="Password"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
             style={styles.input}
             onSubmitEditing={handleLogin}
             returnKeyType="go"
@@ -71,24 +84,22 @@ export default function LoginScreen() {
 
           {error ? <Text style={styles.error}>{error}</Text> : null}
 
-          {error.includes("quiz") && (
-            <TouchableOpacity
-              style={styles.secondaryButton}
-              onPress={() => router.push("/(tabs)/onboarding")}
-            >
-              <Text style={styles.secondaryButtonText}>Take the Quiz</Text>
-            </TouchableOpacity>
-          )}
-
           <TouchableOpacity
-            style={[styles.button, (!name.trim() || loading) && { opacity: 0.5 }]}
+            style={[styles.button, (!canSubmit || loading) && { opacity: 0.5 }]}
             onPress={handleLogin}
-            disabled={!name.trim() || loading}
+            disabled={!canSubmit || loading}
           >
             {loading
               ? <ActivityIndicator color="#fff" />
               : <Text style={styles.buttonText}>Log In</Text>
             }
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.secondaryButton}
+            onPress={() => router.push("/(tabs)/onboarding")}
+          >
+            <Text style={styles.secondaryButtonText}>New here? Sign Up</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

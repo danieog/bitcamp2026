@@ -3,14 +3,16 @@
 
 let _userId: number | null = null;
 let _userName: string = "Me";
+let _userUsername: string = "";
 
-export function setSession(userId: number, name: string): void {
+export function setSession(userId: number, name: string, username: string = ""): void {
   _userId = userId;
   _userName = name;
+  _userUsername = username;
 }
 
-export function getSession(): { userId: number | null; name: string } {
-  return { userId: _userId, name: _userName };
+export function getSession(): { userId: number | null; name: string; username: string } {
+  return { userId: _userId, name: _userName, username: _userUsername };
 }
 
 export function hasSession(): boolean {
@@ -20,4 +22,5 @@ export function hasSession(): boolean {
 export function clearSession(): void {
   _userId = null;
   _userName = "Me";
+  _userUsername = "";
 }

@@ -6,7 +6,7 @@ import { Image } from "expo-image";
 
 export default function BigFiveSummary() {
     const router = useRouter();
-    const { name } = useLocalSearchParams<{ name: string }>();
+    const { name, username, password } = useLocalSearchParams<{ name: string; username: string; password: string }>();
     const renderIntro = () => (
         <View style={styles.card}>
             <Text style={styles.title}>The Big Five Personality Traits</Text>
@@ -73,7 +73,7 @@ export default function BigFiveSummary() {
 
             <TouchableOpacity
                 style={styles.primaryButton}
-                onPress={() => router.push({ pathname: "/(tabs)/quiz-stuff/questionnaire", params: { name } })}>
+                onPress={() => router.push({ pathname: "/(tabs)/quiz-stuff/questionnaire", params: { name, username, password } })}>
                     <Text style={styles.primaryButtonText}>Start Questionnaire</Text>
             </TouchableOpacity>
         </View>

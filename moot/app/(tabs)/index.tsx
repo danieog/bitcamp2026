@@ -37,7 +37,7 @@ export default function HomeScreen() {
         </TouchableOpacity>
         <TouchableOpacity style={[styles.button, styles.buttonSecondary]}>
           <Text style={styles.buttonText}>Sign Up</Text>
-          <Link href="/(tabs)/signup" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+          <Link href="/(tabs)/onboarding" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
         </TouchableOpacity>
       </View>
     </ScrollView>
