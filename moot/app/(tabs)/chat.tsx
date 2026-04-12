@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import {
   View,
   Text,
@@ -11,141 +12,180 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 
+// ngrok gives https — WebSocket needs wss://
+const WS_BASE = "wss://entangled-reattach-oak.ngrok-free.dev";
+
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-// Defines what a message looks like
 type Message = {
-  id: string;       // unique ID for each message
-  sender: string;   // who sent it
-  text: string;     // the message content
-  isMe: boolean;    // did I send this? (used for styling)
+  id: string;
+  sender: string;
+  text: string;
+  isMe: boolean;
 };
 
 // ─── Main Component ──────────────────────────────────────────────────────────
 
 export default function ChatScreen() {
-  // Stores the list of messages
+  // roomId and matchName are passed in from matches.tsx or friends.tsx
+  const { roomId, matchName } = useLocalSearchParams<{
+    roomId: string;
+    matchName: string;
+  }>();
+  const router = useRouter();
+
   const [messages, setMessages] = useState<Message[]>([]);
-
-  // Stores what the user is currently typing
   const [input, setInput] = useState("");
+  const [connected, setConnected] = useState(false);
 
-  // Your name (hardcoded for now, will come from profile later)
+  // Your name — hardcoded for now, will come from profile later
   const [senderName] = useState("Alex");
 
-  // Holds the WebSocket connection
   const ws = useRef<WebSocket | null>(null);
-
-  // Reference to the message list so we can auto-scroll
   const flatListRef = useRef<FlatList>(null);
 
-  // ─── Connect to backend when screen loads ──────────────────────────────────
-  useEffect(() => {
-    // Connect to your backend's chat room
-    // room_id is the match ID — hardcoded to 1 for testing
-    ws.current = new WebSocket("ws://localhost:8000/chat/1");
+  // ─── Connect to backend when screen loads ────────────────────────────────
 
-    // When a message is received from someone else
+  useEffect(() => {
+    // Use roomId from params, fall back to "default" if somehow missing
+    const room = roomId ?? "default";
+    ws.current = new WebSocket(`${WS_BASE}/chat/${room}`);
+
+    ws.current.onopen = () => setConnected(true);
+
     ws.current.onmessage = (event) => {
+      // Messages arrive as "SenderName: message text"
       const [sender, ...rest] = event.data.split(": ");
       const text = rest.join(": ");
 
-      const newMessage: Message = {
-        id: Date.now().toString(),
-        sender: sender,
-        text: text,
-        isMe: false,  // message came from someone else
-      };
-
-      // Add it to the messages list
-      setMessages((prev) => [...prev, newMessage]);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now().toString(),
+          sender,
+          text,
+          isMe: false,
+        },
+      ]);
     };
 
-    ws.current.onerror = (error) => {
-      console.log("WebSocket error:", error);
-    };
+    ws.current.onerror = () => setConnected(false);
+    ws.current.onclose = () => setConnected(false);
 
-    // Clean up connection when screen closes
-    return () => {
-      ws.current?.close();
-    };
-  }, []);
+    return () => ws.current?.close();
+  }, [roomId]);
 
-  // ─── Send a message ────────────────────────────────────────────────────────
+  // ─── Auto-scroll to latest message ───────────────────────────────────────
+
+  useEffect(() => {
+    if (messages.length > 0) {
+      flatListRef.current?.scrollToEnd({ animated: true });
+    }
+  }, [messages]);
+
+  // ─── Send a message ───────────────────────────────────────────────────────
+
   const sendMessage = () => {
-    // Don't send empty messages
-    if (!input.trim() || !ws.current) return;
+    if (!input.trim() || !ws.current || ws.current.readyState !== WebSocket.OPEN) return;
 
-    // Format: "Alex: Hello!"
-    const messageText = `${senderName}: ${input}`;
+    // Send formatted as "Name: text" so the receiver can split sender/text
+    ws.current.send(`${senderName}: ${input}`);
 
-    // Send to backend (which forwards to other user)
-    ws.current.send(messageText);
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: Date.now().toString(),
+        sender: senderName,
+        text: input,
+        isMe: true,
+      },
+    ]);
 
-    // Also show it locally (your own message)
-    const newMessage: Message = {
-      id: Date.now().toString(),
-      sender: senderName,
-      text: input,
-      isMe: true,   // I sent this
-    };
-
-    setMessages((prev) => [...prev, newMessage]);
-    setInput(""); // clear the input box
+    setInput("");
   };
 
-  // ─── Render each message ───────────────────────────────────────────────────
+  // ─── Render each message bubble ───────────────────────────────────────────
+
   const renderMessage = ({ item }: { item: Message }) => (
-    <View style={[
-      styles.messageBubble,
-      item.isMe ? styles.myMessage : styles.theirMessage
-    ]}>
-      {/* Show sender name for their messages */}
+    <View style={[styles.messageBubble, item.isMe ? styles.myMessage : styles.theirMessage]}>
       {!item.isMe && (
         <Text style={styles.senderName}>{item.sender}</Text>
       )}
-      <Text style={styles.messageText}>{item.text}</Text>
+      <Text style={[styles.messageText, item.isMe && styles.myMessageText]}>
+        {item.text}
+      </Text>
     </View>
   );
 
   // ─── UI ───────────────────────────────────────────────────────────────────
+
   return (
     <View style={styles.wrapper}>
       <Image source={require('../../assets/images/clouds.gif')} style={styles.cloudsImage} contentFit="cover" />
-      <Image source={require('../../assets/images/farm.png')} style={styles.backgroundImage} contentFit="contain"/>
+      <Image source={require('../../assets/images/farm.png')} style={styles.backgroundImage} contentFit="contain" />
+
+      {/* Header */}
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+          <Text style={styles.backText}>‹ Back</Text>
+        </TouchableOpacity>
+        <View style={styles.headerCenter}>
+          <Text style={styles.headerName}>{matchName ?? "Chat"}</Text>
+          <View style={[styles.statusDot, { backgroundColor: connected ? "#34C759" : "#FF3B30" }]} />
+        </View>
+        {/* Spacer to keep name centered */}
+        <View style={{ width: 60 }} />
+      </View>
+
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={90}
       >
         {/* Message list */}
-        <FlatList
-          ref={flatListRef}
-          data={messages}
-          keyExtractor={(item) => item.id}
-          renderItem={renderMessage}
-          onContentSizeChange={() => flatListRef.current?.scrollToEnd()}
-          style={styles.messageList}
-        />
+        {messages.length === 0 ? (
+          <View style={styles.emptyState}>
+            <Text style={styles.emptyEmoji}>👋</Text>
+            <Text style={styles.emptyText}>Say hi to {matchName ?? "your match"}!</Text>
+          </View>
+        ) : (
+          <FlatList
+            ref={flatListRef}
+            data={messages}
+            keyExtractor={(item) => item.id}
+            renderItem={renderMessage}
+            onContentSizeChange={() => flatListRef.current?.scrollToEnd()}
+            style={styles.messageList}
+          />
+        )}
 
-        {/* Input bar at the bottom */}
+        {/* Input bar */}
         <View style={styles.inputBar}>
           <TextInput
             style={styles.input}
-          value={input}
-          onChangeText={setInput}
-          placeholder="Type a message..."
-          onSubmitEditing={sendMessage}
-        />
-        <TouchableOpacity style={styles.sendButton} onPress={sendMessage}>
-          <Text style={styles.sendButtonText}>Send</Text>
-        </TouchableOpacity>
-      </View>
+            value={input}
+            onChangeText={setInput}
+            placeholder="Type a message..."
+            placeholderTextColor="#999"
+            onSubmitEditing={sendMessage}
+            returnKeyType="send"
+            multiline
+          />
+          <TouchableOpacity
+            style={[styles.sendButton, !input.trim() && styles.sendButtonDisabled]}
+            onPress={sendMessage}
+            disabled={!input.trim()}
+          >
+            <Text style={styles.sendButtonText}>↑</Text>
+          </TouchableOpacity>
+        </View>
       </KeyboardAvoidingView>
     </View>
   );
 }
 
-// ─── Styles ───────────────────────────────────────────────────────────────────
+// ─── Styles ──────────────────────────────────────────────────────────────────
+
 const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
@@ -175,23 +215,82 @@ const styles = StyleSheet.create({
     opacity: 0.5,
     zIndex: 1,
   },
+
+  // ─── Header ──────────────────────────────────────────────────────────────
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingTop: 56,
+    paddingBottom: 12,
+    paddingHorizontal: 16,
+    backgroundColor: "rgba(222,232,247,0.95)",
+    zIndex: 2,
+    borderBottomWidth: 1,
+    borderBottomColor: "rgba(0,0,0,0.06)",
+  },
+  backButton: {
+    width: 60,
+  },
+  backText: {
+    fontSize: 17,
+    color: "#007AFF",
+    fontWeight: "600",
+  },
+  headerCenter: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  headerName: {
+    fontSize: 17,
+    fontWeight: "bold",
+    color: "#1a1a1a",
+  },
+  statusDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+
+  // ─── Messages ─────────────────────────────────────────────────────────────
   messageList: {
     flex: 1,
     padding: 16,
   },
+  emptyState: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 8,
+  },
+  emptyEmoji: {
+    fontSize: 48,
+  },
+  emptyText: {
+    fontSize: 16,
+    color: "#666",
+  },
   messageBubble: {
     maxWidth: "75%",
     padding: 10,
-    borderRadius: 12,
+    borderRadius: 16,
     marginBottom: 8,
   },
   myMessage: {
-    backgroundColor: "#007AFF",   // blue for your messages
-    alignSelf: "flex-end",        // appears on the right
+    backgroundColor: "#007AFF",
+    alignSelf: "flex-end",
+    borderBottomRightRadius: 4,
   },
   theirMessage: {
-    backgroundColor: "#ffffff",   // white for their messages
-    alignSelf: "flex-start",      // appears on the left
+    backgroundColor: "#ffffff",
+    alignSelf: "flex-start",
+    borderBottomLeftRadius: 4,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 3,
+    elevation: 1,
   },
   senderName: {
     fontSize: 11,
@@ -200,33 +299,47 @@ const styles = StyleSheet.create({
   },
   messageText: {
     fontSize: 15,
-    color: "#000",
+    color: "#1a1a1a",
   },
+  myMessageText: {
+    color: "#fff",
+  },
+
+  // ─── Input ────────────────────────────────────────────────────────────────
   inputBar: {
     flexDirection: "row",
-    padding: 10,
-    backgroundColor: "#fff",
+    alignItems: "flex-end",
+    gap: 8,
+    padding: 12,
+    paddingBottom: Platform.OS === "ios" ? 28 : 12,
+    backgroundColor: "rgba(222,232,247,0.97)",
     borderTopWidth: 1,
-    borderTopColor: "#ddd",
+    borderTopColor: "rgba(0,0,0,0.06)",
   },
   input: {
     flex: 1,
     backgroundColor: "#f0f0f0",
     borderRadius: 20,
     paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingVertical: 10,
     fontSize: 15,
-    marginRight: 8,
+    color: "#1a1a1a",
+    maxHeight: 100,
   },
   sendButton: {
-    backgroundColor: "#007AFF",
+    width: 40,
+    height: 40,
     borderRadius: 20,
-    paddingHorizontal: 18,
-    paddingVertical: 8,
+    backgroundColor: "#007AFF",
     justifyContent: "center",
+    alignItems: "center",
+  },
+  sendButtonDisabled: {
+    backgroundColor: "#ccc",
   },
   sendButtonText: {
     color: "#fff",
+    fontSize: 18,
     fontWeight: "bold",
   },
 });
