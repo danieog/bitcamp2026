@@ -1,4 +1,5 @@
 from fastapi import FastAPI, Depends, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -146,6 +147,12 @@ def compatibility_score(traits1: dict, traits2: dict) -> float:
 # =========================================================
 
 app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @app.get("/")
@@ -222,6 +229,7 @@ def find_match(user_id: int, db: Session = Depends(get_db)):
 
     return {
         "matched_with": best_match.name,
+        "matched_id": best_match.id,
         "compatibility": round(best_score * 100, 1)
     }
 
