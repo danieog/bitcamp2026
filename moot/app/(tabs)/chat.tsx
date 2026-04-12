@@ -143,6 +143,21 @@ export default function ChatScreen() {
     </View>
   );
 
+  // ─── No room selected (opened from tab bar directly) ─────────────────────
+
+  if (!roomId) {
+    return (
+      <View style={styles.wrapper}>
+        <Image source={require('../../assets/images/clouds.gif')} style={styles.cloudsImage} contentFit="cover" />
+        <Image source={require('../../assets/images/farm.png')} style={styles.backgroundImage} contentFit="contain" />
+        <View style={styles.emptyState}>
+          <Text style={styles.emptyEmoji}>💬</Text>
+          <Text style={styles.emptyText}>Go to Matches or Friends to start a chat.</Text>
+        </View>
+      </View>
+    );
+  }
+
   // ─── UI ───────────────────────────────────────────────────────────────────
 
   return (

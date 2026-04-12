@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { useRouter } from "expo-router";
+import React, { useState, useCallback } from "react";
+import { useRouter, useFocusEffect } from "expo-router";
 import {
   View,
   Text,
@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 import DateTimePicker from "@react-native-community/datetimepicker";
-import { getSession, hasSession } from "../userSession";
+import { getSession, hasSession, clearSession } from "../userSession";
 
 const API_BASE = "https://entangled-reattach-oak.ngrok-free.dev";
 
@@ -42,13 +42,15 @@ export default function MatchesScreen() {
   const session = getSession();
   const userId = session.userId ?? 1;
 
-  useEffect(() => {
-    if (!hasSession()) {
-      router.replace("/(tabs)/login");
-      return;
-    }
-    fetchMatch();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      if (!hasSession()) {
+        router.replace("/(tabs)/login");
+        return;
+      }
+      fetchMatch();
+    }, [router])
+  );
 
   const fetchMatch = async () => {
     try {
@@ -156,7 +158,15 @@ export default function MatchesScreen() {
   return (
     <Background>
       <View style={styles.container}>
-        <Text style={styles.header}>Your Match</Text>
+        <View style={styles.topRow}>
+          <Text style={styles.header}>Your Match</Text>
+          <TouchableOpacity
+            style={styles.logoutButton}
+            onPress={() => { clearSession(); router.replace("/(tabs)/index"); }}
+          >
+            <Text style={styles.logoutText}>Log Out</Text>
+          </TouchableOpacity>
+        </View>
         <Text style={styles.subheader}>
           Based on your personality, we found someone compatible for you!
         </Text>
@@ -328,7 +338,7 @@ const styles = StyleSheet.create({
   backgroundImage: { position: 'absolute', left: 0, right: 0, top: '50%', width: '100%', height: '50%', opacity: 0.3 },
   cloudsImage: { position: 'absolute', top: 0, left: 0, right: -20, width: '120%', height: '30%', opacity: 0.5, zIndex: 1 },
   centered: { flex: 1, justifyContent: "center", alignItems: "center", padding: 24 },
-  header: { fontSize: 28, fontWeight: "bold", color: "#1a1a1a", marginTop: 20, marginBottom: 8, fontFamily: 'Poppins_600SemiBold' },
+  header: { fontSize: 28, fontWeight: "bold", color: "#1a1a1a", fontFamily: 'Poppins_600SemiBold' },
   subheader: { fontSize: 15, color: "#666", marginBottom: 24 },
   card: { backgroundColor: "#fff", borderRadius: 20, padding: 24, alignItems: "center", shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 3 },
   avatar: { width: 80, height: 80, borderRadius: 40, backgroundColor: '#A1CEDC', justifyContent: "center", alignItems: "center", marginBottom: 16 },
@@ -365,4 +375,7 @@ const styles = StyleSheet.create({
   modalCancelText: { color: "#666", fontWeight: "600", fontSize: 15 },
   modalConfirm: { flex: 1, backgroundColor: '#A1CEDC', borderRadius: 40, paddingVertical: 14, alignItems: "center" },
   modalConfirmText: { color: '#fff', fontWeight: '600', fontSize: 15, fontFamily: 'Poppins_600SemiBold' },
+  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 20, marginBottom: 8 },
+  logoutButton: { borderWidth: 1, borderColor: '#1D3D47', borderRadius: 40, paddingVertical: 6, paddingHorizontal: 14 },
+  logoutText: { color: '#1D3D47', fontSize: 13, fontWeight: '600', fontFamily: 'Poppins_600SemiBold' },
 });
