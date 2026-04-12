@@ -110,7 +110,7 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   wrapper: { flex: 1, backgroundColor: '#DEE8F7' },
   backgroundImage: { position: 'absolute', bottom: -50, width: '100%', height: '48%', opacity: 0.3 },
-  cloudsImage: { position: 'absolute', top: 0, left: 0, right: -20, width: '120%', height: '30%', opacity: 0.5, zIndex: 1 },
+  cloudsImage: { position: 'absolute', top: 0, left: 0, right: -20, width: '120%', height: '60%', opacity: 0.5, zIndex: 1 },
   container: { flexGrow: 1, padding: 24, alignItems: 'center', justifyContent: 'center', gap: 10, zIndex: 1 },
   titleContainer: { alignItems: "center", marginBottom: 24, gap: 8 },
   title: { fontSize: 28, fontWeight: "bold", color: "#1a1a1a", fontFamily: 'Poppins_600SemiBold' },
