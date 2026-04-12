@@ -76,8 +76,8 @@ const styles = StyleSheet.create({
     zIndex: -1,
   },
   imageContainer: {
-    width: '100%',
-    height: 250,
+    width: '70%',
+    height: '30%',
     borderRadius: 12,
     overflow: 'hidden',
     alignItems: 'center',
