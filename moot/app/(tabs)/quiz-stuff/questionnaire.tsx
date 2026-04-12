@@ -239,10 +239,10 @@ const styles = StyleSheet.create({
     },
     card: {
         backgroundColor: "#fff",
-        borderRadius: 12,
+        borderRadius: 16,
         padding: 24,
         shadowColor: "#000",
-        shadowOpacity: 0.05,
+        shadowOpacity: 0.06,
         shadowRadius: 10,
         shadowOffset: { width: 0, height: 2 },
         elevation: 2,
@@ -255,6 +255,7 @@ const styles = StyleSheet.create({
     counter: {
         fontSize: 13,
         color: "#999",
+        fontFamily: 'Poppins_600SemiBold',
     },
     traitBadge: {
         fontSize: 13,
@@ -318,17 +319,19 @@ const styles = StyleSheet.create({
     },
     navButtonText: {
         fontSize: 14,
-        color: "#666",
+        color: '#1D3D47',
+        fontWeight: '600',
     },
     nextButton: {
-        backgroundColor: "#534AB7",
-        borderRadius: 8,
+        backgroundColor: '#A1CEDC',
+        borderRadius: 40,
         paddingVertical: 12,
         paddingHorizontal: 24,
     },
     nextButtonText: {
-        color: "#fff",
+        color: '#fff',
         fontSize: 14,
-        fontWeight: "500",
+        fontWeight: '600',
+        fontFamily: 'Poppins_600SemiBold',
     },
 });

@@ -260,8 +260,9 @@ const styles = StyleSheet.create({
   },
   backText: {
     fontSize: 17,
-    color: "#007AFF",
+    color: '#1D3D47',
     fontWeight: "600",
+    fontFamily: 'Poppins_600SemiBold',
   },
   headerCenter: {
     flexDirection: "row",
@@ -272,6 +273,7 @@ const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: "bold",
     color: "#1a1a1a",
+    fontFamily: 'Poppins_600SemiBold',
   },
   statusDot: {
     width: 8,
@@ -304,7 +306,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   myMessage: {
-    backgroundColor: "#007AFF",
+    backgroundColor: '#1D3D47',
     alignSelf: "flex-end",
     borderBottomRightRadius: 4,
   },
@@ -356,7 +358,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#007AFF",
+    backgroundColor: '#A1CEDC',
     justifyContent: "center",
     alignItems: "center",
   },
