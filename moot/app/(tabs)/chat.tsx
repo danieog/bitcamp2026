@@ -216,6 +216,8 @@ const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
     backgroundColor: '#DEE8F7',
+    alignItems: "center",
+    justifyContent: "center",
   },
   container: {
     flex: 1,

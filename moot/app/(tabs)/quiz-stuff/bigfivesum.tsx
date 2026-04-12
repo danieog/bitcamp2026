@@ -93,18 +93,22 @@ const styles = StyleSheet.create({
     wrapper: {
         flex: 1,
         backgroundColor: '#DEE8F7',
+        
     },
     container: {
+        flexGrow: 1,
         padding: 16,
         zIndex: 1,
+        justifyContent: 'center',
     },
     backgroundImage: {
         position: 'absolute',
         left: 0,
         right: 0,
-        top: '50%',
+        top: '60%',
+        bottom: 0,
         width: '100%',
-        height: '50%',
+        height: '45%',
         opacity: 0.3,
     },
     cloudsImage: {

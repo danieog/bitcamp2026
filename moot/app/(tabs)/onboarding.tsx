@@ -427,16 +427,19 @@ const styles = StyleSheet.create({
         backgroundColor: '#DEE8F7',
     },
     container: {
+        flexGrow: 1,
         padding: 20,
         zIndex: 1,
+        alignItems: "center",
+        justifyContent: "center",
     },
     backgroundImage: {
         position: 'absolute',
         left: 0,
         right: 0,
-        top: '50%',
+        bottom: -100,
         width: '100%',
-        height: '50%',
+        height: '60%',
         opacity: 0.3,
     },
     cloudsImage: {

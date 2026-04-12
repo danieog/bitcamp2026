@@ -60,8 +60,8 @@ const styles = StyleSheet.create({
   },
   backgroundImage: {
     position: 'absolute',
-    bottom: -70,
-    width: '100%',
+    bottom: -81,
+    width: '115%',
     height: '60%',
     opacity: 0.3,
   },
