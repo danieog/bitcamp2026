@@ -36,34 +36,51 @@ export default function ChatScreen() {
   // Holds the WebSocket connection
   const ws = useRef<WebSocket | null>(null);
 
+  // Track if WebSocket is connected
+  const [isConnected, setIsConnected] = useState(false);
+
   // Reference to the message list so we can auto-scroll
   const flatListRef = useRef<FlatList>(null);
 
   // ─── Connect to backend when screen loads ──────────────────────────────────
   useEffect(() => {
-    // Connect to your backend's chat room
-    // room_id is the match ID — hardcoded to 1 for testing
-    ws.current = new WebSocket("ws://localhost:8000/chat/1");
+    try {
+      // Connect to your backend's chat room
+      // room_id is the match ID — hardcoded to 1 for testing
+      ws.current = new WebSocket("ws://localhost:8000/chat/1");
 
-    // When a message is received from someone else
-    ws.current.onmessage = (event) => {
-      const [sender, ...rest] = event.data.split(": ");
-      const text = rest.join(": ");
-
-      const newMessage: Message = {
-        id: Date.now().toString(),
-        sender: sender,
-        text: text,
-        isMe: false,  // message came from someone else
+      ws.current.onopen = () => {
+        setIsConnected(true);
       };
 
-      // Add it to the messages list
-      setMessages((prev) => [...prev, newMessage]);
-    };
+      // When a message is received from someone else
+      ws.current.onmessage = (event) => {
+        const [sender, ...rest] = event.data.split(": ");
+        const text = rest.join(": ");
 
-    ws.current.onerror = (error) => {
-      console.log("WebSocket error:", error);
-    };
+        const newMessage: Message = {
+          id: Date.now().toString(),
+          sender: sender,
+          text: text,
+          isMe: false,  // message came from someone else
+        };
+
+        // Add it to the messages list
+        setMessages((prev) => [...prev, newMessage]);
+      };
+
+      ws.current.onerror = (error) => {
+        console.log("WebSocket error:", error);
+        setIsConnected(false);
+      };
+
+      ws.current.onclose = () => {
+        setIsConnected(false);
+      };
+    } catch (err) {
+      console.log("Failed to connect to WebSocket:", err);
+      setIsConnected(false);
+    }
 
     // Clean up connection when screen closes
     return () => {
@@ -74,13 +91,15 @@ export default function ChatScreen() {
   // ─── Send a message ────────────────────────────────────────────────────────
   const sendMessage = () => {
     // Don't send empty messages
-    if (!input.trim() || !ws.current) return;
+    if (!input.trim()) return;
 
     // Format: "Alex: Hello!"
     const messageText = `${senderName}: ${input}`;
 
-    // Send to backend (which forwards to other user)
-    ws.current.send(messageText);
+    // Send to backend if connected (which forwards to other user)
+    if (isConnected && ws.current) {
+      ws.current.send(messageText);
+    }
 
     // Also show it locally (your own message)
     const newMessage: Message = {
