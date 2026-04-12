@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router"; // 
+import { useRouter, useLocalSearchParams } from "expo-router";
 import React from "react";
 import { Text, View, ScrollView, TouchableOpacity, StyleSheet } from "react-native";
 import { Image } from "expo-image";
@@ -6,6 +6,7 @@ import { Image } from "expo-image";
 
 export default function BigFiveSummary() {
     const router = useRouter();
+    const { name } = useLocalSearchParams<{ name: string }>();
     const renderIntro = () => (
         <View style={styles.card}>
             <Text style={styles.title}>The Big Five Personality Traits</Text>
@@ -72,7 +73,7 @@ export default function BigFiveSummary() {
 
             <TouchableOpacity
                 style={styles.primaryButton}
-                onPress={() => router.push("/(tabs)/quiz-stuff/questionnaire")}>
+                onPress={() => router.push({ pathname: "/(tabs)/quiz-stuff/questionnaire", params: { name } })}>
                     <Text style={styles.primaryButtonText}>Start Questionnaire</Text>
             </TouchableOpacity>
         </View>

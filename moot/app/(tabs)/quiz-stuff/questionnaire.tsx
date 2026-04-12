@@ -7,11 +7,12 @@ import {
     ScrollView,
 } from "react-native";
 import { Image } from "expo-image";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import { questions, Question } from "./questions"; // adjust path as needed
 
 export default function BigFiveQuestions() {
     const router = useRouter();
+    const { name } = useLocalSearchParams<{ name: string }>();
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
     const [answers, setAnswers] = useState<{ [key: number]: number }>({});
     const [scores, setScores] = useState({
@@ -70,6 +71,7 @@ export default function BigFiveQuestions() {
         router.push({
             pathname: "/(tabs)/quiz-stuff/score",
             params: {
+                name: name ?? "",
                 openness: String(scores.openness + (question.trait === "openness" ? scoreValue : 0)),
                 conscientiousness: String(scores.conscientiousness + (question.trait === "conscientiousness" ? scoreValue : 0)),
                 extraversion: String(scores.extraversion + (question.trait === "extraversion" ? scoreValue : 0)),

@@ -13,6 +13,7 @@ const steps = [
 
 export default function OnboardingScreen() {
     const [step, setStep] = useState(0); // used for keeping order of onboarding steps
+    const [name, setName] = useState(""); // user's display name, passed into quiz flow
     const [dateText, setDateText] = useState(""); // used to get the date
 
     const [location, setLocation] = useState(""); // set the location
@@ -74,7 +75,12 @@ export default function OnboardingScreen() {
                 return (
                     <View style={styles.card}>
                         <Text style={styles.title}>Basic Info</Text>
-                        <TextInput placeholder="Name" style={styles.input} />
+                        <TextInput
+                            placeholder="Name"
+                            style={styles.input}
+                            value={name}
+                            onChangeText={setName}
+                        />
                         <TextInput placeholder="Gender" style={styles.input} />
                         <TextInput
                             placeholder="Date of Birth (MM-DD-YYYY)"
@@ -348,7 +354,7 @@ export default function OnboardingScreen() {
             <Text style={styles.text}> You are all set! Click the button below to start the match making process and find your MOOT.</Text>
             <TouchableOpacity
                 style={styles.button}
-                onPress={() => router.push("/quiz-stuff/bigfivesum")}
+                onPress={() => router.push({ pathname: "/quiz-stuff/bigfivesum", params: { name } })}
             >
                 <Text style={{ color: "white" }}>Take Personality Quiz</Text>
             </TouchableOpacity>
@@ -377,7 +383,7 @@ export default function OnboardingScreen() {
 
                     {step < steps.length - 1 && (() => {
                         const age = getAge();
-                        const isInvalidAge = step === 1 && (age === null || age < 18);
+                        const isInvalidAge = step === 1 && (!name.trim() || age === null || age < 18);
                         return (
                             <TouchableOpacity
                                 onPress={next}
