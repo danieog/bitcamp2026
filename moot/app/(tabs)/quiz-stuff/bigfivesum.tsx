@@ -1,8 +1,10 @@
+import { useRouter } from "expo-router"; // 
 import React from "react";
 import { Text, View, ScrollView, TouchableOpacity, StyleSheet } from "react-native";
 
 
 export default function BigFiveSummary() {
+    const router = useRouter();
     const renderIntro = () => (
         <View style={styles.card}>
             <Text style={styles.title}>The Big Five Personality Traits</Text>
@@ -69,15 +71,15 @@ export default function BigFiveSummary() {
 
             <TouchableOpacity
                 style={styles.primaryButton}
-                onPress={() => setQuestionnaireStep("questions")}
-            >
-                <Text style={styles.primaryButtonText}>Start Questionnaire</Text>
+                onPress={() => router.push("/(tabs)/quiz-stuff/questionnaire")}>
+                    <Text style={styles.primaryButtonText}>Start Questionnaire</Text>
             </TouchableOpacity>
         </View>
     );
-    return (<ScrollView contentContainerStyle={{ padding: 16 }}>
-        {renderIntro()}
-    </ScrollView>
+    return (
+        <ScrollView contentContainerStyle={{ padding: 16 }}>
+            {renderIntro()}
+        </ScrollView>
     );
 }
 
