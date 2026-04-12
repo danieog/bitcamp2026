@@ -1,3 +1,4 @@
+import { Image } from "expo-image";
 import React, { useState } from "react";
 import { ScrollView, StyleSheet, TextInput, Button, Text, View } from "react-native";
 import { router } from "expo-router";
@@ -10,6 +11,7 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     padding: 16,
+    backgroundColor: '#DEE8F7',
   },
   titleContainer: {
     alignItems: "center",
@@ -26,6 +28,25 @@ const styles = StyleSheet.create({
   },
   error: {
     color: "red",
+  },
+  backgroundImage: {
+    position: 'absolute',
+    left: 16,
+    right: 0,
+    bottom: -45,
+    width: '100%',
+    height: '50%',
+    opacity: 0.3,
+  },
+  cloudsImage: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: -20,
+    width: '120%',
+    height: '30%',
+    opacity: 0.5,
+    zIndex: -1,
   },
 });
 
@@ -82,12 +103,15 @@ export default function SignupScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <ThemedView style={styles.titleContainer}>
+      <View style={styles.titleContainer}>
         <ThemedText type="title">Sign Up</ThemedText>
         <ThemedText type="subtitle">
           Welcome to MOOT! Let's get you used to the farm!
         </ThemedText>
-      </ThemedView>
+      </View>
+
+      <Image source={require('../../assets/images/clouds.gif')} style={styles.cloudsImage} contentFit="cover" />
+      <Image source={require('../../assets/images/farm.png')} style={styles.backgroundImage} contentFit="contain"/>
 
       {/* FORM */}
       <View style={styles.form}>
