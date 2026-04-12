@@ -42,14 +42,56 @@ export default function ChatScreen() {
   const [senderName] = useState("Alex");
 
   const ws = useRef<WebSocket | null>(null);
+
+  // Track if WebSocket is connected
+  const [isConnected, setIsConnected] = useState(false);
+
+  // Reference to the message list so we can auto-scroll
   const flatListRef = useRef<FlatList>(null);
 
-  // ─── Connect to backend when screen loads ────────────────────────────────
-
+  // ─── Connect to backend when screen loads ──────────────────────────────────
   useEffect(() => {
-    // Use roomId from params, fall back to "default" if somehow missing
-    const room = roomId ?? "default";
-    ws.current = new WebSocket(`${WS_BASE}/chat/${room}`);
+    try {
+      // Use roomId from params, fall back to "default" if somehow missing
+      const room = roomId ?? "default";
+      ws.current = new WebSocket(`${WS_BASE}/chat/${room}`);
+
+      ws.current.onopen = () => {
+        setIsConnected(true);
+        setConnected(true);
+      };
+
+      // When a message is received from someone else
+      ws.current.onmessage = (event) => {
+        const [sender, ...rest] = event.data.split(": ");
+        const text = rest.join(": ");
+
+        const newMessage: Message = {
+          id: Date.now().toString(),
+          sender: sender,
+          text: text,
+          isMe: false,  // message came from someone else
+        };
+
+        // Add it to the messages list
+        setMessages((prev) => [...prev, newMessage]);
+      };
+
+      ws.current.onerror = (error) => {
+        console.log("WebSocket error:", error);
+        setIsConnected(false);
+        setConnected(false);
+      };
+
+      ws.current.onclose = () => {
+        setIsConnected(false);
+        setConnected(false);
+      };
+    } catch (err) {
+      console.log("Failed to connect to WebSocket:", err);
+      setIsConnected(false);
+      setConnected(false);
+    }
 
     ws.current.onopen = () => setConnected(true);
 
@@ -94,6 +136,15 @@ export default function ChatScreen() {
     setMessages((prev) => [
       ...prev,
       {
+        id: Date.now().toString(),
+        sender: senderName,
+        text: input,
+        isMe: true,
+      },
+    ]);
+
+    setInput("");
+  };
         id: Date.now().toString(),
         sender: senderName,
         text: input,
