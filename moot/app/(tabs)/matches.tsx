@@ -162,7 +162,7 @@ export default function MatchesScreen() {
           <Text style={styles.header}>Your Match</Text>
           <TouchableOpacity
             style={styles.logoutButton}
-            onPress={() => { clearSession(); router.replace("/(tabs)/index"); }}
+            onPress={() => { clearSession(); router.replace("/(tabs)/login"); }}
           >
             <Text style={styles.logoutText}>Log Out</Text>
           </TouchableOpacity>

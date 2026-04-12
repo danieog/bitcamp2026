@@ -53,8 +53,10 @@ export default function LoginScreen() {
 
   return (
     <View style={styles.wrapper}>
-      <Image source={require('../../assets/images/clouds.gif')} style={styles.cloudsImage} contentFit="cover" />
-      <Image source={require('../../assets/images/farm.png')} style={styles.backgroundImage} contentFit="contain" />
+      <View pointerEvents="none" style={styles.bgLayer}>
+        <Image source={require('../../assets/images/clouds.gif')} style={styles.cloudsImage} contentFit="cover" />
+        <Image source={require('../../assets/images/farm.png')} style={styles.backgroundImage} contentFit="contain" />
+      </View>
       <ScrollView contentContainerStyle={styles.container}>
         <View style={styles.titleContainer}>
           <Text style={styles.title}>Welcome back</Text>
@@ -122,4 +124,5 @@ const styles = StyleSheet.create({
   buttonText: { color: '#fff', fontWeight: '600', fontSize: 16, fontFamily: 'Poppins_600SemiBold' },
   secondaryButton: { borderWidth: 2, borderColor: '#1D3D47', padding: 14, borderRadius: 40, alignItems: "center" },
   secondaryButtonText: { color: '#1D3D47', fontWeight: '600', fontSize: 16, fontFamily: 'Poppins_600SemiBold' },
+  bgLayer: { ...StyleSheet.absoluteFillObject, zIndex: 0 },
 });

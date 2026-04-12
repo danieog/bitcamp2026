@@ -33,7 +33,7 @@ export default function HomeScreen() {
       <View style={styles.buttonContainer}>
         <TouchableOpacity style={styles.button}>
           <Text style={styles.buttonText}>Log In</Text>
-          <Link href="/login" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+          <Link href="/(tabs)/login" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
         </TouchableOpacity>
         <TouchableOpacity style={[styles.button, styles.buttonSecondary]}>
           <Text style={styles.buttonText}>Sign Up</Text>
