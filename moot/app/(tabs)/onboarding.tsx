@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
+import { Image } from "expo-image";
 import { router } from "expo-router";
 const steps = [
     "Intro",
@@ -360,41 +361,69 @@ export default function OnboardingScreen() {
     };
 
     return (
-        <ScrollView contentContainerStyle={styles.container}>
-            <Text style={styles.stepText}>Step {step + 1} / {steps.length}</Text>
-            {renderStep()}
+        <View style={styles.wrapper}>
+            <Image source={require('../../assets/images/clouds.gif')} style={styles.cloudsImage} contentFit="cover" />
+            <Image source={require('../../assets/images/farm.png')} style={styles.backgroundImage} contentFit="contain"/>
+            <ScrollView contentContainerStyle={styles.container}>
+                <Text style={styles.stepText}>Step {step + 1} / {steps.length}</Text>
+                {renderStep()}
 
-            <View style={styles.nav}>
-                {step > 0 && (
-                    <TouchableOpacity onPress={back} style={styles.buttonSecondary}>
-                        <Text>Back</Text>
-                    </TouchableOpacity>
-                )}
-
-                {step < steps.length - 1 && (() => {
-                    const age = getAge();
-                    const isInvalidAge = step === 1 && (age === null || age < 18);
-                    return (
-                        <TouchableOpacity
-                            onPress={next}
-                            disabled={isInvalidAge}
-                            style={[
-                                styles.button,
-                                isInvalidAge && { opacity: 0.4 },
-                            ]}
-                        >
-                            <Text style={{ color: "white" }}>Next</Text>
+                <View style={styles.nav}>
+                    {step > 0 && (
+                        <TouchableOpacity onPress={back} style={styles.buttonSecondary}>
+                            <Text>Back</Text>
                         </TouchableOpacity>
-                    );
-                })()}
-            </View>
-        </ScrollView>
+                    )}
+
+                    {step < steps.length - 1 && (() => {
+                        const age = getAge();
+                        const isInvalidAge = step === 1 && (age === null || age < 18);
+                        return (
+                            <TouchableOpacity
+                                onPress={next}
+                                disabled={isInvalidAge}
+                                style={[
+                                    styles.button,
+                                    isInvalidAge && { opacity: 0.4 },
+                                ]}
+                            >
+                                <Text style={{ color: "white" }}>Next</Text>
+                            </TouchableOpacity>
+                        );
+                    })()}
+                </View>
+            </ScrollView>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
+    wrapper: {
+        flex: 1,
+        backgroundColor: '#DEE8F7',
+    },
     container: {
         padding: 20,
+        zIndex: 1,
+    },
+    backgroundImage: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        top: '50%',
+        width: '100%',
+        height: '50%',
+        opacity: 0.3,
+    },
+    cloudsImage: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: -20,
+        width: '120%',
+        height: '30%',
+        opacity: 0.5,
+        zIndex: 0,
     },
     stepText: {
         textAlign: "center",

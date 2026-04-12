@@ -8,6 +8,7 @@ import {
   StyleSheet,
   ActivityIndicator,
 } from "react-native";
+import { Image } from "expo-image";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -63,9 +64,13 @@ export default function MatchesScreen() {
   // Show spinner while loading
   if (loading) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color="#007AFF" />
-        <Text style={styles.loadingText}>Finding your match...</Text>
+      <View style={styles.wrapper}>
+        <Image source={require('../../assets/images/clouds.gif')} style={styles.cloudsImage} contentFit="cover" />
+        <Image source={require('../../assets/images/farm.png')} style={styles.backgroundImage} contentFit="contain"/>
+        <View style={styles.centered}>
+          <ActivityIndicator size="large" color="#007AFF" />
+          <Text style={styles.loadingText}>Finding your match...</Text>
+        </View>
       </View>
     );
   }
@@ -73,18 +78,25 @@ export default function MatchesScreen() {
   // Show error if something went wrong
   if (error) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.errorText}>{error}</Text>
-        <TouchableOpacity style={styles.retryButton} onPress={fetchMatch}>
-          <Text style={styles.retryText}>Try Again</Text>
-        </TouchableOpacity>
+      <View style={styles.wrapper}>
+        <Image source={require('../../assets/images/clouds.gif')} style={styles.cloudsImage} contentFit="cover" />
+        <Image source={require('../../assets/images/farm.png')} style={styles.backgroundImage} contentFit="contain"/>
+        <View style={styles.centered}>
+          <Text style={styles.errorText}>{error}</Text>
+          <TouchableOpacity style={styles.retryButton} onPress={fetchMatch}>
+            <Text style={styles.retryText}>Try Again</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     );
   }
 
   // Show the match
   return (
-    <View style={styles.container}>
+    <View style={styles.wrapper}>
+      <Image source={require('../../assets/images/clouds.gif')} style={styles.cloudsImage} contentFit="cover" />
+      <Image source={require('../../assets/images/farm.png')} style={styles.backgroundImage} contentFit="contain"/>
+      <View style={styles.container}>
 
       {/* Header */}
       <Text style={styles.header}>Your Match</Text>
@@ -125,16 +137,41 @@ export default function MatchesScreen() {
         <Text style={styles.refreshText}>Refresh Match</Text>
       </TouchableOpacity>
 
+      </View>
     </View>
   );
 }
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
+  wrapper: {
+    flex: 1,
+    backgroundColor: '#DEE8F7',
+  },
   container: {
     flex: 1,
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "transparent",
     padding: 24,
+    zIndex: 1,
+  },
+  backgroundImage: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: '50%',
+    width: '100%',
+    height: '50%',
+    opacity: 0.3,
+  },
+  cloudsImage: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: -20,
+    width: '120%',
+    height: '30%',
+    opacity: 0.5,
+    zIndex: 1,
   },
   centered: {
     flex: 1,

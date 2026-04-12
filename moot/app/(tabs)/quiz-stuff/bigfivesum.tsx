@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router"; // 
 import React from "react";
 import { Text, View, ScrollView, TouchableOpacity, StyleSheet } from "react-native";
+import { Image } from "expo-image";
 
 
 export default function BigFiveSummary() {
@@ -77,13 +78,44 @@ export default function BigFiveSummary() {
         </View>
     );
     return (
-        <ScrollView contentContainerStyle={{ padding: 16 }}>
-            {renderIntro()}
-        </ScrollView>
+        <View style={styles.wrapper}>
+            <Image source={require('../../../assets/images/clouds.gif')} style={styles.cloudsImage} contentFit="cover" />
+            <Image source={require('../../../assets/images/farm.png')} style={styles.backgroundImage} contentFit="contain"/>
+            <ScrollView contentContainerStyle={styles.container}>
+                {renderIntro()}
+            </ScrollView>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
+    wrapper: {
+        flex: 1,
+        backgroundColor: '#DEE8F7',
+    },
+    container: {
+        padding: 16,
+        zIndex: 1,
+    },
+    backgroundImage: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        top: '50%',
+        width: '100%',
+        height: '50%',
+        opacity: 0.3,
+    },
+    cloudsImage: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: -20,
+        width: '120%',
+        height: '30%',
+        opacity: 0.5,
+        zIndex: 1,
+    },
     card: {
         backgroundColor: "#fff",
         borderRadius: 12,

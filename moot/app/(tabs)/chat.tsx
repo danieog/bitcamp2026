@@ -9,6 +9,7 @@ import {
   Platform,
   StyleSheet,
 } from "react-native";
+import { Image } from "expo-image";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -109,24 +110,27 @@ export default function ChatScreen() {
 
   // ─── UI ───────────────────────────────────────────────────────────────────
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-    >
-      {/* Message list */}
-      <FlatList
-        ref={flatListRef}
-        data={messages}
-        keyExtractor={(item) => item.id}
-        renderItem={renderMessage}
-        onContentSizeChange={() => flatListRef.current?.scrollToEnd()}
-        style={styles.messageList}
-      />
+    <View style={styles.wrapper}>
+      <Image source={require('../../assets/images/clouds.gif')} style={styles.cloudsImage} contentFit="cover" />
+      <Image source={require('../../assets/images/farm.png')} style={styles.backgroundImage} contentFit="contain"/>
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+      >
+        {/* Message list */}
+        <FlatList
+          ref={flatListRef}
+          data={messages}
+          keyExtractor={(item) => item.id}
+          renderItem={renderMessage}
+          onContentSizeChange={() => flatListRef.current?.scrollToEnd()}
+          style={styles.messageList}
+        />
 
-      {/* Input bar at the bottom */}
-      <View style={styles.inputBar}>
-        <TextInput
-          style={styles.input}
+        {/* Input bar at the bottom */}
+        <View style={styles.inputBar}>
+          <TextInput
+            style={styles.input}
           value={input}
           onChangeText={setInput}
           placeholder="Type a message..."
@@ -136,15 +140,40 @@ export default function ChatScreen() {
           <Text style={styles.sendButtonText}>Send</Text>
         </TouchableOpacity>
       </View>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </View>
   );
 }
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
+  wrapper: {
+    flex: 1,
+    backgroundColor: '#DEE8F7',
+  },
   container: {
     flex: 1,
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "transparent",
+    zIndex: 1,
+  },
+  backgroundImage: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: '50%',
+    width: '100%',
+    height: '50%',
+    opacity: 0.3,
+  },
+  cloudsImage: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: -20,
+    width: '120%',
+    height: '30%',
+    opacity: 0.5,
+    zIndex: 1,
   },
   messageList: {
     flex: 1,

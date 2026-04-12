@@ -6,6 +6,7 @@ import {
     StyleSheet,
     ScrollView,
 } from "react-native";
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { questions, Question } from "./questions"; // adjust path as needed
 
@@ -104,11 +105,14 @@ export default function BigFiveQuestions() {
     };
 
     return (
-        <ScrollView
-            contentContainerStyle={styles.container}
-            bounces={false}
-        >
-            <View style={styles.card}>
+        <View style={styles.wrapper}>
+            <Image source={require('../../../assets/images/clouds.gif')} style={styles.cloudsImage} contentFit="cover" />
+            <Image source={require('../../../assets/images/farm.png')} style={styles.backgroundImage} contentFit="contain"/>
+            <ScrollView
+                contentContainerStyle={styles.container}
+                bounces={false}
+            >
+                <View style={styles.card}>
                 {/* Header */}
                 <View style={styles.header}>
                     <Text style={styles.counter}>
@@ -192,17 +196,42 @@ export default function BigFiveQuestions() {
                         </Text>
                     </TouchableOpacity>
                 </View>
-            </View>
-        </ScrollView>
+                </View>
+            </ScrollView>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
+    wrapper: {
+        flex: 1,
+        backgroundColor: '#DEE8F7',
+    },
     container: {
         flexGrow: 1,
         justifyContent: "center",
         padding: 20,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
+        zIndex: 1,
+    },
+    backgroundImage: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        top: '50%',
+        width: '100%',
+        height: '50%',
+        opacity: 0.3,
+    },
+    cloudsImage: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: -20,
+        width: '120%',
+        height: '30%',
+        opacity: 0.5,
+        zIndex: 1,
     },
     card: {
         backgroundColor: "#fff",
