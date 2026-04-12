@@ -26,13 +26,10 @@ export default function HomeScreen() {
           Login in or sign up if you are a new user!
         </ThemedText>
       </View>
-<<<<<<< HEAD
-=======
       
       <Image source={require('../../assets/images/clouds.gif')} style={styles.cloudsImage} contentFit="cover" />
       <Image source={require('../../assets/images/farm.png')} style={styles.backgroundImage} contentFit="contain"/>
 
->>>>>>> 41d7035 (added clouds)
       <View style={styles.buttonContainer}>
         <TouchableOpacity style={styles.button}>
           <Text style={styles.buttonText}>Log In</Text>
@@ -60,8 +57,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     fontFamily: 'Poppins_600SemiBold',
     gap: 8,
-<<<<<<< HEAD
-=======
 
   },backgroundImage: {
     position: 'absolute',
@@ -69,7 +64,6 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '60%',
     opacity: 0.3,
->>>>>>> 41d7035 (added clouds)
   },
   cloudsImage: {
     position: 'absolute',
@@ -84,8 +78,8 @@ const styles = StyleSheet.create({
 
 
   imageContainer: {
-    width: '100%',
-    height: 250,
+    width: '70%',
+    height: '30%',
     borderRadius: 12,
     overflow: 'hidden',
     alignItems: 'center',
