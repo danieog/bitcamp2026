@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 import DateTimePicker from "@react-native-community/datetimepicker";
-import { getSession } from "../userSession";
+import { getSession, hasSession } from "../userSession";
 
 const API_BASE = "https://entangled-reattach-oak.ngrok-free.dev";
 
@@ -40,10 +40,13 @@ export default function MatchesScreen() {
   const [meetupSuccess, setMeetupSuccess] = useState(false);
 
   const session = getSession();
-  // Use real userId from session, fallback to 1 for quick testing
   const userId = session.userId ?? 1;
 
   useEffect(() => {
+    if (!hasSession()) {
+      router.replace("/(tabs)/login");
+      return;
+    }
     fetchMatch();
   }, []);
 
@@ -325,41 +328,41 @@ const styles = StyleSheet.create({
   backgroundImage: { position: 'absolute', left: 0, right: 0, top: '50%', width: '100%', height: '50%', opacity: 0.3 },
   cloudsImage: { position: 'absolute', top: 0, left: 0, right: -20, width: '120%', height: '30%', opacity: 0.5, zIndex: 1 },
   centered: { flex: 1, justifyContent: "center", alignItems: "center", padding: 24 },
-  header: { fontSize: 28, fontWeight: "bold", color: "#1a1a1a", marginTop: 20, marginBottom: 8 },
+  header: { fontSize: 28, fontWeight: "bold", color: "#1a1a1a", marginTop: 20, marginBottom: 8, fontFamily: 'Poppins_600SemiBold' },
   subheader: { fontSize: 15, color: "#666", marginBottom: 24 },
-  card: { backgroundColor: "#fff", borderRadius: 20, padding: 24, alignItems: "center", shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 8, elevation: 4 },
-  avatar: { width: 80, height: 80, borderRadius: 40, backgroundColor: "#007AFF", justifyContent: "center", alignItems: "center", marginBottom: 16 },
-  avatarText: { fontSize: 32, color: "#fff", fontWeight: "bold" },
-  name: { fontSize: 24, fontWeight: "bold", color: "#1a1a1a", marginBottom: 12 },
-  compatibilityBadge: { backgroundColor: "#e8f4ff", borderRadius: 20, paddingHorizontal: 16, paddingVertical: 6, marginBottom: 16 },
-  compatibilityText: { color: "#007AFF", fontWeight: "bold", fontSize: 15 },
+  card: { backgroundColor: "#fff", borderRadius: 20, padding: 24, alignItems: "center", shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 3 },
+  avatar: { width: 80, height: 80, borderRadius: 40, backgroundColor: '#A1CEDC', justifyContent: "center", alignItems: "center", marginBottom: 16 },
+  avatarText: { fontSize: 32, color: "#fff", fontWeight: "bold", fontFamily: 'Poppins_600SemiBold' },
+  name: { fontSize: 24, fontWeight: "bold", color: "#1a1a1a", marginBottom: 12, fontFamily: 'Poppins_600SemiBold' },
+  compatibilityBadge: { backgroundColor: "rgba(161,206,220,0.2)", borderRadius: 20, paddingHorizontal: 16, paddingVertical: 6, marginBottom: 16 },
+  compatibilityText: { color: '#1D3D47', fontWeight: "bold", fontSize: 15 },
   description: { fontSize: 14, color: "#666", textAlign: "center", lineHeight: 20 },
   successBanner: { marginTop: 16, backgroundColor: "#e8fdf0", borderRadius: 12, padding: 12, alignItems: "center" },
   successText: { color: "#34C759", fontWeight: "600", fontSize: 14 },
   buttonRow: { flexDirection: "row", gap: 12, marginTop: 20 },
-  primaryButton: { flex: 1, backgroundColor: "#007AFF", borderRadius: 16, paddingVertical: 14, alignItems: "center", shadowColor: "#007AFF", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 6, elevation: 4 },
-  primaryButtonText: { color: "#fff", fontWeight: "bold", fontSize: 15 },
-  secondaryButton: { flex: 1, backgroundColor: "#fff", borderRadius: 16, paddingVertical: 14, alignItems: "center", borderWidth: 2, borderColor: "#007AFF" },
-  secondaryButtonText: { color: "#007AFF", fontWeight: "bold", fontSize: 15 },
+  primaryButton: { flex: 1, backgroundColor: '#A1CEDC', borderRadius: 40, paddingVertical: 14, alignItems: "center" },
+  primaryButtonText: { color: '#fff', fontWeight: '600', fontSize: 15, fontFamily: 'Poppins_600SemiBold' },
+  secondaryButton: { flex: 1, backgroundColor: "#fff", borderRadius: 40, paddingVertical: 14, alignItems: "center", borderWidth: 2, borderColor: '#1D3D47' },
+  secondaryButtonText: { color: '#1D3D47', fontWeight: '600', fontSize: 15, fontFamily: 'Poppins_600SemiBold' },
   refreshButton: { marginTop: 12, paddingVertical: 12, alignItems: "center" },
-  refreshText: { color: "#666", fontWeight: "600", fontSize: 14, textDecorationLine: "underline" },
+  refreshText: { color: '#1D3D47', fontWeight: "600", fontSize: 14, textDecorationLine: "underline" },
   loadingText: { marginTop: 12, color: "#666", fontSize: 15 },
   errorText: { color: "red", fontSize: 15, textAlign: "center", marginBottom: 16 },
-  retryButton: { backgroundColor: "#007AFF", borderRadius: 20, paddingHorizontal: 24, paddingVertical: 10 },
-  retryText: { color: "#fff", fontWeight: "bold" },
+  retryButton: { backgroundColor: '#A1CEDC', borderRadius: 40, paddingHorizontal: 24, paddingVertical: 10 },
+  retryText: { color: '#fff', fontWeight: '600', fontFamily: 'Poppins_600SemiBold' },
 
   // Modal
   modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" },
   modalCard: { backgroundColor: "#fff", borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 40 },
-  modalTitle: { fontSize: 20, fontWeight: "bold", color: "#1a1a1a", marginBottom: 2 },
+  modalTitle: { fontSize: 20, fontWeight: "bold", color: "#1a1a1a", marginBottom: 2, fontFamily: 'Poppins_600SemiBold' },
   modalSub: { fontSize: 14, color: "#666", marginBottom: 20 },
   modalLabel: { fontSize: 13, color: "#888", marginBottom: 6, marginTop: 12 },
   modalInput: { borderWidth: 1, borderColor: "#ddd", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: "#1a1a1a", backgroundColor: "#fafafa" },
   dateButton: { borderWidth: 1, borderColor: "#ddd", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 8, backgroundColor: "#fafafa" },
   dateButtonText: { fontSize: 15, color: "#1a1a1a" },
   modalButtons: { flexDirection: "row", gap: 12, marginTop: 24 },
-  modalCancel: { flex: 1, borderWidth: 2, borderColor: "#ccc", borderRadius: 14, paddingVertical: 14, alignItems: "center" },
+  modalCancel: { flex: 1, borderWidth: 2, borderColor: "#ccc", borderRadius: 40, paddingVertical: 14, alignItems: "center" },
   modalCancelText: { color: "#666", fontWeight: "600", fontSize: 15 },
-  modalConfirm: { flex: 1, backgroundColor: "#007AFF", borderRadius: 14, paddingVertical: 14, alignItems: "center" },
-  modalConfirmText: { color: "#fff", fontWeight: "bold", fontSize: 15 },
+  modalConfirm: { flex: 1, backgroundColor: '#A1CEDC', borderRadius: 40, paddingVertical: 14, alignItems: "center" },
+  modalConfirmText: { color: '#fff', fontWeight: '600', fontSize: 15, fontFamily: 'Poppins_600SemiBold' },
 });

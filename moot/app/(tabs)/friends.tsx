@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import { useRouter, useFocusEffect } from "expo-router";
 import {
   View,
@@ -10,7 +10,7 @@ import {
   RefreshControl,
 } from "react-native";
 import { Image } from "expo-image";
-import { getSession } from "../userSession";
+import { getSession, hasSession } from "../userSession";
 
 const API_BASE = "https://entangled-reattach-oak.ngrok-free.dev";
 
@@ -38,6 +38,12 @@ export default function FriendsScreen() {
 
   const { userId: sessionUserId, name: sessionName } = getSession();
   const userId = sessionUserId ?? 1;
+
+  useEffect(() => {
+    if (!hasSession()) {
+      router.replace("/(tabs)/login");
+    }
+  }, [router]);
 
   // ─── Fetch meetups whenever this screen comes into focus ──────────────────
 
@@ -236,6 +242,7 @@ const styles = StyleSheet.create({
     fontSize: 32,
     fontWeight: "bold",
     color: "#1a1a1a",
+    fontFamily: 'Poppins_600SemiBold',
   },
   headerSub: {
     fontSize: 14,
@@ -262,7 +269,7 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 25,
-    backgroundColor: "#007AFF",
+    backgroundColor: '#A1CEDC',
     justifyContent: "center",
     alignItems: "center",
     marginRight: 12,
@@ -274,6 +281,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     color: "#fff",
     fontWeight: "bold",
+    fontFamily: 'Poppins_600SemiBold',
   },
   cardInfo: {
     flex: 1,
@@ -289,6 +297,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "bold",
     color: "#1a1a1a",
+    fontFamily: 'Poppins_600SemiBold',
   },
   verifiedBadge: {
     backgroundColor: "#e8fdf0",
@@ -307,7 +316,7 @@ const styles = StyleSheet.create({
   },
   arrow: {
     fontSize: 22,
-    color: "#ccc",
+    color: '#A1CEDC',
     marginLeft: 8,
   },
   centered: {
@@ -329,14 +338,15 @@ const styles = StyleSheet.create({
   },
   retryButton: {
     marginTop: 8,
-    backgroundColor: "#007AFF",
-    borderRadius: 20,
+    backgroundColor: '#A1CEDC',
+    borderRadius: 40,
     paddingHorizontal: 24,
     paddingVertical: 10,
   },
   retryText: {
     color: "#fff",
-    fontWeight: "bold",
+    fontWeight: '600',
+    fontFamily: 'Poppins_600SemiBold',
   },
   emptyEmoji: {
     fontSize: 52,
@@ -346,6 +356,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "bold",
     color: "#1a1a1a",
+    fontFamily: 'Poppins_600SemiBold',
   },
   emptySubtitle: {
     fontSize: 14,
@@ -354,14 +365,15 @@ const styles = StyleSheet.create({
   },
   goMatchButton: {
     marginTop: 12,
-    backgroundColor: "#007AFF",
-    borderRadius: 20,
+    backgroundColor: '#A1CEDC',
+    borderRadius: 40,
     paddingHorizontal: 28,
     paddingVertical: 12,
   },
   goMatchText: {
     color: "#fff",
-    fontWeight: "bold",
+    fontWeight: '600',
     fontSize: 15,
+    fontFamily: 'Poppins_600SemiBold',
   },
 });

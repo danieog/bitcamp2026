@@ -23,13 +23,24 @@ function normalize(raw: number): number {
 
 export default function Results() {
     const router = useRouter();
-    const params = useLocalSearchParams();
+    const params = useLocalSearchParams<{
+        name: string;
+        username: string;
+        password: string;
+        openness: string;
+        conscientiousness: string;
+        extraversion: string;
+        agreeableness: string;
+        neuroticism: string;
+    }>();
 
-    const rawOpenness        = Number(params.openness)        || 0;
-    const rawConscientiousness = Number(params.conscientiousness) || 0;
-    const rawExtraversion    = Number(params.extraversion)    || 0;
-    const rawAgreeableness   = Number(params.agreeableness)   || 0;
-    const rawNeuroticism     = Number(params.neuroticism)     || 0;
+    const rawOpenness          = Number(params.openness)          || 0;
+    const rawConscientiousness = Number(params.conscientiousness)  || 0;
+    const rawExtraversion      = Number(params.extraversion)       || 0;
+    const rawAgreeableness     = Number(params.agreeableness)      || 0;
+    const rawNeuroticism       = Number(params.neuroticism)        || 0;
+    const paramUsername        = typeof params.username === "string" ? params.username : "";
+    const paramPassword        = typeof params.password === "string" ? params.password : "";
 
     // Normalized scores to send to backend
     const openness           = normalize(rawOpenness);
@@ -60,6 +71,10 @@ export default function Results() {
             Alert.alert("Enter your name", "We need your name to create your profile.");
             return;
         }
+        if (!paramUsername || !paramPassword) {
+            Alert.alert("Missing credentials", "Please go back to sign-up and enter a username and password.");
+            return;
+        }
 
         setSaving(true);
         try {
@@ -71,6 +86,8 @@ export default function Results() {
                 },
                 body: JSON.stringify({
                     name: trimmed,
+                    username: paramUsername,
+                    password: paramPassword,
                     openness,
                     conscientiousness,
                     extraversion,
@@ -85,7 +102,7 @@ export default function Results() {
             }
 
             const user = await res.json();
-            setSession(user.id, user.name);
+            setSession(user.id, user.name, user.username ?? paramUsername);
             router.push("/(tabs)/matches");
         } catch (err: any) {
             Alert.alert("Could not save profile", err.message ?? "Check that the backend is running.");
@@ -156,18 +173,18 @@ const styles = StyleSheet.create({
     container: { flexGrow: 1, justifyContent: "center", padding: 20, backgroundColor: "transparent", zIndex: 1 },
     backgroundImage: { position: 'absolute', left: 0, right: 0, top: '50%', width: '100%', height: '50%', opacity: 0.3 },
     cloudsImage: { position: 'absolute', top: 0, left: 0, right: -20, width: '120%', height: '30%', opacity: 0.5, zIndex: 1 },
-    card: { backgroundColor: "#fff", borderRadius: 12, padding: 24, shadowColor: "#000", shadowOpacity: 0.05, shadowRadius: 10, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+    card: { backgroundColor: "#fff", borderRadius: 16, padding: 24, shadowColor: "#000", shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
     totalSection: { alignItems: "center" },
     totalLabel: { fontSize: 13, color: "#999", marginBottom: 4 },
-    totalScore: { fontSize: 48, fontWeight: "500", color: "#534AB7" },
+    totalScore: { fontSize: 48, fontWeight: "500", color: '#1D3D47', fontFamily: 'Poppins_600SemiBold' },
     divider: { height: 1, backgroundColor: "#e0e0e0", marginVertical: 20 },
     sectionLabel: { fontSize: 14, color: "#999", marginBottom: 12 },
-    traitCard: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", padding: 12, paddingHorizontal: 16, borderRadius: 8, marginBottom: 10 },
+    traitCard: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", padding: 12, paddingHorizontal: 16, borderRadius: 12, marginBottom: 10 },
     traitLeft: { flexDirection: "row", alignItems: "center", gap: 10 },
-    traitLetter: { fontSize: 16, fontWeight: "500", width: 24, textAlign: "center" },
+    traitLetter: { fontSize: 16, fontWeight: "500", width: 24, textAlign: "center", fontFamily: 'Poppins_600SemiBold' },
     traitName: { fontSize: 14, fontWeight: "500" },
-    traitScore: { fontSize: 22, fontWeight: "500" },
-    nameInput: { borderWidth: 1, borderColor: "#ddd", borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, fontSize: 15, color: "#1a1a1a", marginBottom: 16, backgroundColor: "#fafafa" },
-    primaryButton: { backgroundColor: "#534AB7", borderRadius: 8, padding: 14, alignItems: "center", marginTop: 4 },
-    primaryButtonText: { color: "#fff", fontSize: 15, fontWeight: "500" },
+    traitScore: { fontSize: 22, fontWeight: "500", fontFamily: 'Poppins_600SemiBold' },
+    nameInput: { borderWidth: 1, borderColor: "#ddd", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, fontSize: 15, color: "#1a1a1a", marginBottom: 16, backgroundColor: "#fafafa" },
+    primaryButton: { backgroundColor: '#A1CEDC', borderRadius: 40, padding: 14, alignItems: "center", marginTop: 4 },
+    primaryButtonText: { color: '#fff', fontSize: 15, fontWeight: '600', fontFamily: 'Poppins_600SemiBold' },
 });

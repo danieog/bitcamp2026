@@ -6,7 +6,7 @@ import { Image } from "expo-image";
 
 export default function BigFiveSummary() {
     const router = useRouter();
-    const { name } = useLocalSearchParams<{ name: string }>();
+    const { name, username, password } = useLocalSearchParams<{ name: string; username: string; password: string }>();
     const renderIntro = () => (
         <View style={styles.card}>
             <Text style={styles.title}>The Big Five Personality Traits</Text>
@@ -73,7 +73,7 @@ export default function BigFiveSummary() {
 
             <TouchableOpacity
                 style={styles.primaryButton}
-                onPress={() => router.push({ pathname: "/(tabs)/quiz-stuff/questionnaire", params: { name } })}>
+                onPress={() => router.push({ pathname: "/(tabs)/quiz-stuff/questionnaire", params: { name, username, password } })}>
                     <Text style={styles.primaryButtonText}>Start Questionnaire</Text>
             </TouchableOpacity>
         </View>
@@ -122,13 +122,20 @@ const styles = StyleSheet.create({
     },
     card: {
         backgroundColor: "#fff",
-        borderRadius: 12,
+        borderRadius: 16,
         padding: 16,
+        shadowColor: "#000",
+        shadowOpacity: 0.06,
+        shadowRadius: 8,
+        shadowOffset: { width: 0, height: 2 },
+        elevation: 2,
     },
     title: {
         fontSize: 20,
         fontWeight: "600",
         marginBottom: 12,
+        fontFamily: 'Poppins_600SemiBold',
+        color: '#1D3D47',
     },
     introText: {
         fontSize: 14,
@@ -142,7 +149,7 @@ const styles = StyleSheet.create({
         alignItems: "flex-start",
         gap: 10,
         padding: 12,
-        borderRadius: 8,
+        borderRadius: 12,
         marginBottom: 8,
     },
     traitLetter: {
@@ -151,26 +158,29 @@ const styles = StyleSheet.create({
         width: 28,
         textAlign: "center",
         marginTop: 2,
+        fontFamily: 'Poppins_600SemiBold',
     },
     traitName: {
         fontSize: 15,
         fontWeight: "500",
         marginBottom: 4,
+        fontFamily: 'Poppins_600SemiBold',
     },
     traitDescription: {
         fontSize: 13,
         lineHeight: 18,
     },
     primaryButton: {
-        backgroundColor: "#534AB7",
-        borderRadius: 8,
+        backgroundColor: '#A1CEDC',
+        borderRadius: 40,
         padding: 14,
         alignItems: "center",
         marginTop: 12,
     },
     primaryButtonText: {
-        color: "#fff",
+        color: '#fff',
         fontSize: 15,
-        fontWeight: "500",
+        fontWeight: '600',
+        fontFamily: 'Poppins_600SemiBold',
     },
 });

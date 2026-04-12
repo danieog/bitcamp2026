@@ -12,7 +12,7 @@ import { questions, Question } from "./questions"; // adjust path as needed
 
 export default function BigFiveQuestions() {
     const router = useRouter();
-    const { name } = useLocalSearchParams<{ name: string }>();
+    const { name, username, password } = useLocalSearchParams<{ name: string; username: string; password: string }>();
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
     const [answers, setAnswers] = useState<{ [key: number]: number }>({});
     const [scores, setScores] = useState({
@@ -72,6 +72,8 @@ export default function BigFiveQuestions() {
             pathname: "/(tabs)/quiz-stuff/score",
             params: {
                 name: name ?? "",
+                username: username ?? "",
+                password: password ?? "",
                 openness: String(scores.openness + (question.trait === "openness" ? scoreValue : 0)),
                 conscientiousness: String(scores.conscientiousness + (question.trait === "conscientiousness" ? scoreValue : 0)),
                 extraversion: String(scores.extraversion + (question.trait === "extraversion" ? scoreValue : 0)),
@@ -237,10 +239,10 @@ const styles = StyleSheet.create({
     },
     card: {
         backgroundColor: "#fff",
-        borderRadius: 12,
+        borderRadius: 16,
         padding: 24,
         shadowColor: "#000",
-        shadowOpacity: 0.05,
+        shadowOpacity: 0.06,
         shadowRadius: 10,
         shadowOffset: { width: 0, height: 2 },
         elevation: 2,
@@ -253,6 +255,7 @@ const styles = StyleSheet.create({
     counter: {
         fontSize: 13,
         color: "#999",
+        fontFamily: 'Poppins_600SemiBold',
     },
     traitBadge: {
         fontSize: 13,
@@ -316,17 +319,19 @@ const styles = StyleSheet.create({
     },
     navButtonText: {
         fontSize: 14,
-        color: "#666",
+        color: '#1D3D47',
+        fontWeight: '600',
     },
     nextButton: {
-        backgroundColor: "#534AB7",
-        borderRadius: 8,
+        backgroundColor: '#A1CEDC',
+        borderRadius: 40,
         paddingVertical: 12,
         paddingHorizontal: 24,
     },
     nextButtonText: {
-        color: "#fff",
+        color: '#fff',
         fontSize: 14,
-        fontWeight: "500",
+        fontWeight: '600',
+        fontFamily: 'Poppins_600SemiBold',
     },
 });
